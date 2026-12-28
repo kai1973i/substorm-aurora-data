@@ -59,7 +59,7 @@ const SOURCE_POLICY_NOTE =
   "SOLAR-1 primär, IMAP-Backup füllt Lücken von SOLAR-1 (gekennzeichnet), ACE als letzter Rückfall; je Minute genau eine Quelle; DSCOVR wird nie verwendet";
 
 export const SUBSTORM_ONSET_MODEL_NOTE =
-  "v5-Modell (LightGBM + XGBoost, je 100 Bäume) · 99 Features (64 Basis + 35 erweiterte, 360-min-Kontext) · Kalibrierung isotonic_linear auf 2025-11-01 bis 2026-10-31 · vx = proton_vx_gse (GSE), Rückfall −speed nur bei fehlendem Wert · Labels nur Newell & Gjerloev (2011) · Testfenster 2026-11 bis 2027-10 gesperrt und nicht ausgewertet · kein operativer Betriebspunkt festgelegt.";
+  "v5-Modell (LightGBM + XGBoost, je nach Horizont 256 bis 300 Bäume) · 99 Features (64 Basis + 35 erweiterte, 360-min-Kontext) · Kalibrierung isotonic_linear auf 2025-11-01 bis 2026-10-31 · vx = proton_vx_gse (GSE), Rückfall −speed nur bei fehlendem Wert · Labels nur Newell & Gjerloev (2011) · Testfenster 2026-11 bis 2027-10 gesperrt und nicht ausgewertet · kein operativer Betriebspunkt festgelegt.";
 export const SUBSTORM_ONSET_METHOD_NOTE =
   "Substurm-Onset-Modell (v5) · 15/30/60 min · kalibrierte Wahrscheinlichkeiten · keine operationelle Warnung · keine Wahrscheinlichkeit bei Datenalter > 15 min · Erdzeit kausal aus L1: floor_minute(obs + 1.410.000 km / speed), Zeilen mit speed außerhalb 150–2200 km/s oder Lag > 180 min entfallen · Quelle SOLAR-1 primär, IMAP-Backup füllt Lücken von SOLAR-1 (gekennzeichnet), ACE als letzter Rückfall; je Minute genau eine Quelle; DSCOVR nie verwendet.";
 
