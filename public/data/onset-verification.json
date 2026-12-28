@@ -1,0 +1,331 @@
+{
+  "schema": "onset-live-verification/1",
+  "generatedAt": "2026-12-28T12:01:22.286Z",
+  "status": "test_locked",
+  "description": "Das Onset-Archiv enthält nur Ausgaben aus dem gesperrten Testfenster 2026-11-01 bis 2027-10-31. Es wurden keine OMNI-Daten geladen oder ausgewertet.",
+  "archive": {
+    "records": 0,
+    "okRecords": 0,
+    "firstIssue": null,
+    "lastIssue": null
+  },
+  "omni": {
+    "years": [],
+    "firstAl": null,
+    "lastAl": null
+  },
+  "counts": {
+    "evaluatedByHorizon": {
+      "15": 0,
+      "30": 0,
+      "60": 0
+    },
+    "skippedCoverage": 0,
+    "skippedInvalid": 0,
+    "observedOnsets": 0
+  },
+  "observedOnsets": [],
+  "windows": {
+    "7d": {
+      "from": null,
+      "to": null,
+      "models": {
+        "lightgbm": {
+          "15": {
+            "n": 0,
+            "positives": 0,
+            "baseRate": null,
+            "brier": null,
+            "meanPredicted": null,
+            "ece": null,
+            "bins": [],
+            "threshold": 1,
+            "alerts": 0,
+            "alertRate": null,
+            "hitRate": null,
+            "precision": null,
+            "falseAlarmRateAmongNegatives": null
+          },
+          "30": {
+            "n": 0,
+            "positives": 0,
+            "baseRate": null,
+            "brier": null,
+            "meanPredicted": null,
+            "ece": null,
+            "bins": [],
+            "threshold": 1,
+            "alerts": 0,
+            "alertRate": null,
+            "hitRate": null,
+            "precision": null,
+            "falseAlarmRateAmongNegatives": null
+          },
+          "60": {
+            "n": 0,
+            "positives": 0,
+            "baseRate": null,
+            "brier": null,
+            "meanPredicted": null,
+            "ece": null,
+            "bins": [],
+            "threshold": 1,
+            "alerts": 0,
+            "alertRate": null,
+            "hitRate": null,
+            "precision": null,
+            "falseAlarmRateAmongNegatives": null
+          }
+        },
+        "xgboost": {
+          "15": {
+            "n": 0,
+            "positives": 0,
+            "baseRate": null,
+            "brier": null,
+            "meanPredicted": null,
+            "ece": null,
+            "bins": [],
+            "threshold": 1,
+            "alerts": 0,
+            "alertRate": null,
+            "hitRate": null,
+            "precision": null,
+            "falseAlarmRateAmongNegatives": null
+          },
+          "30": {
+            "n": 0,
+            "positives": 0,
+            "baseRate": null,
+            "brier": null,
+            "meanPredicted": null,
+            "ece": null,
+            "bins": [],
+            "threshold": 1,
+            "alerts": 0,
+            "alertRate": null,
+            "hitRate": null,
+            "precision": null,
+            "falseAlarmRateAmongNegatives": null
+          },
+          "60": {
+            "n": 0,
+            "positives": 0,
+            "baseRate": null,
+            "brier": null,
+            "meanPredicted": null,
+            "ece": null,
+            "bins": [],
+            "threshold": 1,
+            "alerts": 0,
+            "alertRate": null,
+            "hitRate": null,
+            "precision": null,
+            "falseAlarmRateAmongNegatives": null
+          }
+        }
+      }
+    },
+    "30d": {
+      "from": null,
+      "to": null,
+      "models": {
+        "lightgbm": {
+          "15": {
+            "n": 0,
+            "positives": 0,
+            "baseRate": null,
+            "brier": null,
+            "meanPredicted": null,
+            "ece": null,
+            "bins": [],
+            "threshold": 1,
+            "alerts": 0,
+            "alertRate": null,
+            "hitRate": null,
+            "precision": null,
+            "falseAlarmRateAmongNegatives": null
+          },
+          "30": {
+            "n": 0,
+            "positives": 0,
+            "baseRate": null,
+            "brier": null,
+            "meanPredicted": null,
+            "ece": null,
+            "bins": [],
+            "threshold": 1,
+            "alerts": 0,
+            "alertRate": null,
+            "hitRate": null,
+            "precision": null,
+            "falseAlarmRateAmongNegatives": null
+          },
+          "60": {
+            "n": 0,
+            "positives": 0,
+            "baseRate": null,
+            "brier": null,
+            "meanPredicted": null,
+            "ece": null,
+            "bins": [],
+            "threshold": 1,
+            "alerts": 0,
+            "alertRate": null,
+            "hitRate": null,
+            "precision": null,
+            "falseAlarmRateAmongNegatives": null
+          }
+        },
+        "xgboost": {
+          "15": {
+            "n": 0,
+            "positives": 0,
+            "baseRate": null,
+            "brier": null,
+            "meanPredicted": null,
+            "ece": null,
+            "bins": [],
+            "threshold": 1,
+            "alerts": 0,
+            "alertRate": null,
+            "hitRate": null,
+            "precision": null,
+            "falseAlarmRateAmongNegatives": null
+          },
+          "30": {
+            "n": 0,
+            "positives": 0,
+            "baseRate": null,
+            "brier": null,
+            "meanPredicted": null,
+            "ece": null,
+            "bins": [],
+            "threshold": 1,
+            "alerts": 0,
+            "alertRate": null,
+            "hitRate": null,
+            "precision": null,
+            "falseAlarmRateAmongNegatives": null
+          },
+          "60": {
+            "n": 0,
+            "positives": 0,
+            "baseRate": null,
+            "brier": null,
+            "meanPredicted": null,
+            "ece": null,
+            "bins": [],
+            "threshold": 1,
+            "alerts": 0,
+            "alertRate": null,
+            "hitRate": null,
+            "precision": null,
+            "falseAlarmRateAmongNegatives": null
+          }
+        }
+      }
+    },
+    "all": {
+      "from": null,
+      "to": null,
+      "models": {
+        "lightgbm": {
+          "15": {
+            "n": 0,
+            "positives": 0,
+            "baseRate": null,
+            "brier": null,
+            "meanPredicted": null,
+            "ece": null,
+            "bins": [],
+            "threshold": 1,
+            "alerts": 0,
+            "alertRate": null,
+            "hitRate": null,
+            "precision": null,
+            "falseAlarmRateAmongNegatives": null
+          },
+          "30": {
+            "n": 0,
+            "positives": 0,
+            "baseRate": null,
+            "brier": null,
+            "meanPredicted": null,
+            "ece": null,
+            "bins": [],
+            "threshold": 1,
+            "alerts": 0,
+            "alertRate": null,
+            "hitRate": null,
+            "precision": null,
+            "falseAlarmRateAmongNegatives": null
+          },
+          "60": {
+            "n": 0,
+            "positives": 0,
+            "baseRate": null,
+            "brier": null,
+            "meanPredicted": null,
+            "ece": null,
+            "bins": [],
+            "threshold": 1,
+            "alerts": 0,
+            "alertRate": null,
+            "hitRate": null,
+            "precision": null,
+            "falseAlarmRateAmongNegatives": null
+          }
+        },
+        "xgboost": {
+          "15": {
+            "n": 0,
+            "positives": 0,
+            "baseRate": null,
+            "brier": null,
+            "meanPredicted": null,
+            "ece": null,
+            "bins": [],
+            "threshold": 1,
+            "alerts": 0,
+            "alertRate": null,
+            "hitRate": null,
+            "precision": null,
+            "falseAlarmRateAmongNegatives": null
+          },
+          "30": {
+            "n": 0,
+            "positives": 0,
+            "baseRate": null,
+            "brier": null,
+            "meanPredicted": null,
+            "ece": null,
+            "bins": [],
+            "threshold": 1,
+            "alerts": 0,
+            "alertRate": null,
+            "hitRate": null,
+            "precision": null,
+            "falseAlarmRateAmongNegatives": null
+          },
+          "60": {
+            "n": 0,
+            "positives": 0,
+            "baseRate": null,
+            "brier": null,
+            "meanPredicted": null,
+            "ece": null,
+            "bins": [],
+            "threshold": 1,
+            "alerts": 0,
+            "alertRate": null,
+            "hitRate": null,
+            "precision": null,
+            "falseAlarmRateAmongNegatives": null
+          }
+        }
+      }
+    }
+  },
+  "error": null
+}

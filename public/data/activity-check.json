@@ -1,0 +1,199 @@
+{
+  "schema": "activity-check/1",
+  "generatedFrom": "reports/h30/evaluation.json und reports/h60/evaluation.json (aggregierte Kennzahlen, keine Rohdaten)",
+  "testWindow": {
+    "start": "2026-11-01T00:00:00Z",
+    "endExclusive": "2027-11-01T00:00:00Z",
+    "locked": true,
+    "evaluated": false
+  },
+  "horizons": {
+    "h30": {
+      "blocks": 4,
+      "evaluatedRows": 78813,
+      "folds": [
+        {
+          "fold": 1,
+          "testStartUtc": "2026-01-31T05:15:00Z",
+          "testEndUtc": "2026-05-02T10:25:00Z",
+          "trainRows": 26271,
+          "testRows": 26271,
+          "thresholdNt": null,
+          "beta": null,
+          "meanBiasFraction": -0.06,
+          "topDecileBiasFraction": -0.1
+        },
+        {
+          "fold": 2,
+          "testStartUtc": "2026-05-02T10:30:00Z",
+          "testEndUtc": "2026-08-01T15:40:00Z",
+          "trainRows": 52542,
+          "testRows": 26271,
+          "thresholdNt": null,
+          "beta": null,
+          "meanBiasFraction": -0.1278,
+          "topDecileBiasFraction": -0.051
+        },
+        {
+          "fold": 3,
+          "testStartUtc": "2026-08-01T15:45:00Z",
+          "testEndUtc": "2026-10-31T20:55:00Z",
+          "trainRows": 78813,
+          "testRows": 26271,
+          "thresholdNt": null,
+          "beta": null,
+          "meanBiasFraction": -0.1254,
+          "topDecileBiasFraction": -0.1815
+        }
+      ],
+      "results": {
+        "tweedie15_raw": {
+          "overall": {
+            "n": 78813,
+            "obs_mean_nt": 123.4335,
+            "pred_mean_nt": 124.8493,
+            "bias_nt": 1.4158,
+            "bias_fraction": 0.0115,
+            "mae_nt": 54.0738,
+            "rmse_nt": 90.3498,
+            "pearson_r": 0.8033
+          },
+          "topDecileBiasFraction": -0.2455,
+          "topDecileBiasNt": -112.4177,
+          "topDecileObsMeanNt": 457.8892
+        },
+        "tweedie15_tail_linear_forward": {
+          "overall": {
+            "n": 78813,
+            "obs_mean_nt": 123.4335,
+            "pred_mean_nt": 111.0454,
+            "bias_nt": -12.3881,
+            "bias_fraction": -0.1004,
+            "mae_nt": 65.439,
+            "rmse_nt": 102.6087,
+            "pearson_r": 0.7996
+          },
+          "topDecileBiasFraction": -0.1082,
+          "topDecileBiasNt": -49.5514,
+          "topDecileObsMeanNt": 457.8892
+        },
+        "quantile75_full": {
+          "overall": {
+            "n": 78813,
+            "obs_mean_nt": 123.4335,
+            "pred_mean_nt": 159.4707,
+            "bias_nt": 36.0372,
+            "bias_fraction": 0.292,
+            "mae_nt": 66.8813,
+            "rmse_nt": 103.7524,
+            "pearson_r": 0.7997
+          },
+          "topDecileBiasFraction": -0.0615,
+          "topDecileBiasNt": -28.1383,
+          "topDecileObsMeanNt": 457.8892
+        }
+      }
+    },
+    "h60": {
+      "blocks": 4,
+      "evaluatedRows": 78813,
+      "folds": [
+        {
+          "fold": 1,
+          "testStartUtc": "2026-01-31T05:15:00Z",
+          "testEndUtc": "2026-05-02T10:25:00Z",
+          "trainRows": 26271,
+          "testRows": 26271,
+          "thresholdNt": 200,
+          "beta": 0.66445845,
+          "meanBiasFraction": 0.1552,
+          "topDecileBiasFraction": -0.138
+        },
+        {
+          "fold": 2,
+          "testStartUtc": "2026-05-02T10:30:00Z",
+          "testEndUtc": "2026-08-01T15:40:00Z",
+          "trainRows": 52542,
+          "testRows": 26271,
+          "thresholdNt": 200,
+          "beta": 0.73892527,
+          "meanBiasFraction": 0.1427,
+          "topDecileBiasFraction": -0.0659
+        },
+        {
+          "fold": 3,
+          "testStartUtc": "2026-08-01T15:45:00Z",
+          "testEndUtc": "2026-10-31T20:55:00Z",
+          "trainRows": 78813,
+          "testRows": 26271,
+          "thresholdNt": 200,
+          "beta": 0.72991714,
+          "meanBiasFraction": 0.1092,
+          "topDecileBiasFraction": -0.1781
+        }
+      ],
+      "results": {
+        "tweedie15_raw": {
+          "overall": {
+            "n": 78813,
+            "obs_mean_nt": 123.4351,
+            "pred_mean_nt": 124.1753,
+            "bias_nt": 0.7402,
+            "bias_fraction": 0.006,
+            "mae_nt": 60.5574,
+            "rmse_nt": 99.4647,
+            "pearson_r": 0.7546
+          },
+          "topDecileBiasFraction": -0.3181,
+          "topDecileBiasNt": -145.6373,
+          "topDecileObsMeanNt": 457.8892
+        },
+        "tweedie15_tail_linear_forward": {
+          "overall": {
+            "n": 78813,
+            "obs_mean_nt": 123.4351,
+            "pred_mean_nt": 105.5929,
+            "bias_nt": -17.8422,
+            "bias_fraction": -0.1445,
+            "mae_nt": 77.3196,
+            "rmse_nt": 119.9027,
+            "pearson_r": 0.7423
+          },
+          "topDecileBiasFraction": -0.1368,
+          "topDecileBiasNt": -62.6416,
+          "topDecileObsMeanNt": 457.8892
+        },
+        "tweedie15_tail_hinge_200_forward": {
+          "overall": {
+            "n": 78813,
+            "obs_mean_nt": 123.4351,
+            "pred_mean_nt": 140.4541,
+            "bias_nt": 17.019,
+            "bias_fraction": 0.1379,
+            "mae_nt": 66.4543,
+            "rmse_nt": 110.201,
+            "pearson_r": 0.7489
+          },
+          "topDecileBiasFraction": -0.1287,
+          "topDecileBiasNt": -58.9289,
+          "topDecileObsMeanNt": 457.8892
+        },
+        "quantile75_full": {
+          "overall": {
+            "n": 78813,
+            "obs_mean_nt": 123.4351,
+            "pred_mean_nt": 162.3885,
+            "bias_nt": 38.9534,
+            "bias_fraction": 0.3156,
+            "mae_nt": 74.6936,
+            "rmse_nt": 113.1823,
+            "pearson_r": 0.749
+          },
+          "topDecileBiasFraction": -0.1248,
+          "topDecileBiasNt": -57.1277,
+          "topDecileObsMeanNt": 457.8892
+        }
+      }
+    }
+  }
+}

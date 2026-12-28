@@ -1,0 +1,94 @@
+name: Data release
+
+# Creates a pinned data release: checks tests and types, writes core-manifest.json
+# and release-manifest.json, commits them to main, pushes the tag and creates a
+# GitHub release. No Pages deploy and no write access to the PWA repository.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release-Tag, z. B. data-2026.12.28"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate tag
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if ! printf '%s' "$TAG" | grep -Eq '^data-[0-9]{4}\.[0-9]{2}\.[0-9]{2}$'; then
+            echo "Ungültiger Tag: $TAG (erwartet data-JJJJ.MM.TT)" >&2
+            exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            echo "Tag existiert bereits: $TAG" >&2
+            exit 1
+          fi
+
+      - name: Run tests
+        run: npm test
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      - name: Prepare manifests
+        env:
+          TAG: ${{ inputs.tag }}
+        run: npm run release:prepare -- --tag "$TAG"
+
+      - name: Commit manifests, tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add core-manifest.json release-manifest.json
+          if ! git diff --cached --quiet; then
+            git commit -q -m "Datenstand $TAG"
+          fi
+          git tag -a "$TAG" -m "Datenstand $TAG"
+          pushed=0
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main && git push origin "refs/tags/$TAG"; then
+              pushed=1
+              break
+            fi
+            sleep 5
+            git pull --rebase -q origin main || true
+            git tag -f -a "$TAG" -m "Datenstand $TAG"
+          done
+          if [ "$pushed" != "1" ]; then
+            echo "Release konnte nicht gepusht werden." >&2
+            exit 1
+          fi
+          gh release create "$TAG" --title "Datenstand $TAG" --notes "Daten-, Modell- und Kernstand für die PWA. Manifest: release-manifest.json." || echo "Hinweis: GitHub-Release konnte nicht angelegt werden; Tag ist vorhanden."

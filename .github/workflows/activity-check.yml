@@ -1,0 +1,198 @@
+name: Activity archive check
+
+# Records the issued |AL| activity forecast every ~15 minutes on the orphan branch
+# `activity-log` (file activity_history.json, about 32 days retained) and evaluates it
+# once a day against delayed OMNI AL/AE. The locked test window 2026-11-01..2027-10-31
+# is excluded before any OMNI request; while the archive contains only test-window
+# records, the evaluation writes status `test_locked` and loads no OMNI data.
+# The evaluated summary is committed to public/data/activity-verification.json on the
+# data repository main branch. The PWA reads it from there at runtime.
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+    - cron: "53 5 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Was ausführen?"
+        type: choice
+        default: both
+        options:
+          - both
+          - log
+          - evaluate
+
+permissions:
+  contents: write
+
+concurrency:
+  group: activity-archive-${{ (github.event_name == 'schedule' && github.event.schedule == '53 5 * * *') || (github.event_name == 'workflow_dispatch' && inputs.mode == 'evaluate') && 'evaluate' || 'log' }}
+  cancel-in-progress: false
+
+jobs:
+  log:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      (inputs.mode == 'log' || inputs.mode == 'both') ||
+      github.event_name == 'schedule' &&
+      github.event.schedule == '*/15 * * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Fetch activity archive from branch activity-log
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config --global credential.helper '!f() { echo "username=x-access-token"; echo "password=$GH_TOKEN"; }; f'
+          mkdir -p /tmp/activity-log
+          if git fetch --depth=1 origin activity-log 2>/dev/null; then
+            git show FETCH_HEAD:activity_history.json > /tmp/activity-log/activity_history.json || true
+          fi
+
+      - name: Append current activity forecast
+        id: append
+        run: |
+          set -euo pipefail
+          if [ ! -s /tmp/activity-log/activity_history.json ]; then
+            rm -f /tmp/activity-log/activity_history.json
+          fi
+          before="$(sha256sum /tmp/activity-log/activity_history.json 2>/dev/null | awk '{print $1}' || true)"
+          node --experimental-strip-types scripts/activity-forecast-log.mts \
+            --file /tmp/activity-log/activity_history.json
+          after="$(sha256sum /tmp/activity-log/activity_history.json 2>/dev/null | awk '{print $1}' || true)"
+          if [ -n "$after" ] && [ "$before" != "$after" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Push updated archive to branch activity-log
+        if: steps.append.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ ! -s /tmp/activity-log/activity_history.json ]; then
+            echo "Leeres Archiv, nichts zu pushen."
+            exit 0
+          fi
+          REPO=/tmp/activity-log-repo
+          rm -rf "$REPO"
+          mkdir -p "$REPO"
+          git -C "$REPO" init -q
+          git -C "$REPO" config user.name "github-actions[bot]"
+          git -C "$REPO" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$REPO" remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          if git -C "$REPO" fetch --depth=1 origin activity-log 2>/dev/null; then
+            git -C "$REPO" checkout -q -B activity-log FETCH_HEAD
+          fi
+          cp /tmp/activity-log/activity_history.json "$REPO/activity_history.json"
+          git -C "$REPO" add activity_history.json
+          if git -C "$REPO" diff --cached --quiet; then
+            echo "Keine Änderung am Archiv."
+            exit 0
+          fi
+          git -C "$REPO" commit -q -m "Update activity forecast archive"
+          for attempt in 1 2 3; do
+            if git -C "$REPO" push origin HEAD:refs/heads/activity-log; then
+              echo "activity-log aktualisiert."
+              exit 0
+            fi
+            echo "Push fehlgeschlagen (Versuch $attempt), hole Stand neu ..."
+            sleep 5
+            if git -C "$REPO" fetch --depth=1 origin activity-log 2>/dev/null; then
+              if git -C "$REPO" show FETCH_HEAD:activity_history.json > /tmp/remote-activity.json 2>/dev/null; then
+                node --experimental-strip-types scripts/activity-forecast-log.mts \
+                  --file /tmp/activity-log/activity_history.json \
+                  --merge /tmp/remote-activity.json
+              fi
+              git -C "$REPO" reset --hard -q FETCH_HEAD
+              cp /tmp/activity-log/activity_history.json "$REPO/activity_history.json"
+              git -C "$REPO" add activity_history.json
+              if git -C "$REPO" diff --cached --quiet; then
+                echo "Keine Änderung nach Abgleich."
+                exit 0
+              fi
+              git -C "$REPO" commit -q -m "Update activity forecast archive"
+            fi
+          done
+          echo "activity-log konnte nicht aktualisiert werden." >&2
+          exit 1
+
+  evaluate:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      (inputs.mode == 'evaluate' || inputs.mode == 'both') ||
+      github.event_name == 'schedule' &&
+      github.event.schedule == '53 5 * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Fetch archive from branch activity-log
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config --global credential.helper '!f() { echo "username=x-access-token"; echo "password=$GH_TOKEN"; }; f'
+          mkdir -p /tmp/activity-log
+          if git fetch --depth=1 origin activity-log 2>/dev/null; then
+            git show FETCH_HEAD:activity_history.json > /tmp/activity-log/activity_history.json || true
+          else
+            echo "Branch activity-log existiert noch nicht; wert ohne Archiv aus."
+          fi
+
+      - name: Evaluate archive against OMNI AL/AE
+        run: |
+          set -euo pipefail
+          node --experimental-strip-types scripts/evaluate-activity-log.mts \
+            --archive /tmp/activity-log/activity_history.json \
+            --cache /tmp/omni-activity-log \
+            --out public/data/activity-verification.json
+
+      - name: Commit verification result to main if changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ ! -f public/data/activity-verification.json ]; then
+            echo "Keine Ergebnisdatei, fertig."
+            exit 0
+          fi
+          git add public/data/activity-verification.json
+          if git diff --cached --quiet; then
+            echo "Keine Änderung."
+            exit 0
+          fi
+          git commit -q -m "Update activity verification against OMNI AL/AE"
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then
+              echo "Ergebnis auf main gepusht."
+              exit 0
+            fi
+            sleep 5
+            git pull --rebase -q origin main || true
+          done
+          echo "Ergebnis konnte nicht gepusht werden." >&2
+          exit 1

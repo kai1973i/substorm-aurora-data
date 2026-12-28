@@ -1,0 +1,673 @@
+/**
+ * Pure source selection and 5-minute pipeline for the main 60-minute model (3.0.0).
+ *
+ * Policy for the NOAA SWPC RTSW 1-minute payloads (`rtsw_mag_1m.json`,
+ * `rtsw_wind_1m.json`), shared in substance with the onset tile:
+ *   - only SOLAR1 and ACE are allowed; only rows with `active === true` are used;
+ *   - DSCOVR, IMAP and unknown sources are counted and discarded;
+ *   - magnetometer and plasma rows are matched only within the same source
+ *     (same minute, else previous, else next minute);
+ *   - SOLAR1 stays primary while usable pairs exist and its newest usable pair
+ *     is at most 15 minutes older than ACE's newest usable pair; otherwise ACE
+ *     is the backup. Sources are never mixed or chained;
+ *   - only one source (the selected one) feeds the 5-minute grid, WINDMI and
+ *     the auroral oval. Model 3.0.0 weights and features are unchanged.
+ *
+ * Time grid: a fixed UTC 5-minute grid keeps empty bins as gaps. Missing runs
+ * of at most `maxGapFillMinutes` (default 30, compared with 0/10/20/30 in
+ * validation) are filled forward with the previous valid bin; longer runs stay
+ * empty and interrupt the series. The probability needs 49 consecutive valid
+ * bins ending at the newest bin (4 h). A new observation older than 15 minutes
+ * suppresses the probability ("SWPC-Daten veraltet"). Without a usable source
+ * there is no statement.
+ */
+import {
+  MIN_SERIES_LENGTH,
+  PROB_MODEL,
+  newellRate,
+  predictOnsetProbability,
+  type FiveMinutePoint,
+  type ProbabilityResult,
+} from "./probabilistic.ts";
+import { predictAuroralOval, type AuroralOval } from "./auroral-oval.ts";
+import {
+  RE,
+  detectOnsets5Min,
+  simulateWindmi,
+  type SolarWindSample,
+} from "./windmi.ts";
+
+export const LIVE_PRIMARY_SOURCE = "SOLAR1" as const;
+export const LIVE_BACKUP_SOURCE = "ACE" as const;
+export type LiveSourceId = typeof LIVE_PRIMARY_SOURCE | typeof LIVE_BACKUP_SOURCE;
+export const LIVE_SOURCE_MAX_AGE_MINUTES = 15;
+export const LIVE_GAP_FILL_DEFAULT_MINUTES = 30;
+export const LIVE_STEP_MS = 5 * 60_000;
+export const LIVE_HISTORY_HOURS = 48;
+export const LIVE_DISPLAY_HOURS = 7;
+export const LIVE_WINDMI_MIN_BINS = 12;
+const MINUTE_MS = 60_000;
+const ALLOWED_SOURCES = new Set<string>([LIVE_PRIMARY_SOURCE, LIVE_BACKUP_SOURCE]);
+const FORBIDDEN_SOURCES = new Set<string>(["DSCOVR", "IMAP"]);
+const WINDMI_HISTORY_MS = LIVE_HISTORY_HOURS * 3600 * 1000;
+const DISPLAY_WINDOW_MS = LIVE_DISPLAY_HOURS * 3600 * 1000;
+
+export interface LiveSourcePair {
+  /** Observation time, UTC ms. */
+  t: number;
+  by: number;
+  bz: number;
+  v: number;
+  n: number;
+}
+
+export type LiveGridBin = FiveMinutePoint;
+
+export interface LiveSourceIgnoredCounts {
+  /** DSCOVR and IMAP rows (never used). */
+  forbidden: number;
+  /** Sources other than SOLAR1, ACE, DSCOVR or IMAP. */
+  unknown: number;
+  /** SOLAR1/ACE rows without `active === true`. */
+  inactive: number;
+}
+
+export interface LiveSourceSelection {
+  source: LiveSourceId | null;
+  label: string;
+  fallbackUsed: boolean;
+  /** Usable complete pairs of the chosen source only, oldest first. */
+  rows: LiveSourcePair[];
+  /** Newest usable observation of the chosen source (UTC ms), or null. */
+  referenceMs: number | null;
+  ignored: LiveSourceIgnoredCounts;
+}
+
+export interface LiveSourceSeries {
+  selection: LiveSourceSelection;
+  /** Filled 5-minute grid within the last 48 h (empty bins stay NaN). */
+  grid: LiveGridBin[];
+  /** Filled 5-minute grid of the last 7 h (empty bins stay NaN). */
+  displayGrid: LiveGridBin[];
+  /** Valid display bins for current values, chart and WINDMI, oldest first. */
+  displayBins: FiveMinutePoint[];
+  /** Valid filled history bins before the display window (up to 48 h). */
+  historyBins: FiveMinutePoint[];
+  /** Exactly 49 consecutive valid bins ending at the newest bin, or null. */
+  probabilityBins: FiveMinutePoint[] | null;
+  /** Exactly 49 consecutive valid bins ending 60 minutes earlier, or null. */
+  trendBins: FiveMinutePoint[] | null;
+  /** Length of the consecutive valid run ending at the newest bin after filling. */
+  contiguousBins: number;
+  stale: boolean;
+  dataAgeMinutes: number | null;
+  maxGapFillMinutes: number;
+}
+
+export interface LiveSourceInfo {
+  id: LiveSourceId | null;
+  /** "SOLAR-1", "ACE" or "Keine zulässige Quelle". */
+  name: string;
+  fallbackUsed: boolean;
+  /** Newest usable observation (UTC ISO) or null. */
+  magLatest: string | null;
+  windLatest: string | null;
+  stale: boolean;
+  dataAgeMinutes: number | null;
+  ignoredForbiddenRows: number;
+  ignoredUnknownRows: number;
+  ignoredInactiveRows: number;
+}
+
+export interface LiveWindmiResult {
+  alNow: number;
+  alMin: number;
+  alMax: number;
+  times: string[];
+  al: number[];
+  bz: number[];
+  v: number[];
+  vswKv: number[];
+  onsets: { time: string; minutesAgo: number; alAtOnset: number }[];
+}
+
+export interface LiveSourceForecastCore {
+  source: LiveSourceInfo;
+  current: {
+    time: string;
+    by: number;
+    bz: number;
+    bt: number;
+    v: number;
+    n: number;
+  } | null;
+  delayMinutes: number | null;
+  coupling: { newellNow: number; newellMean30: number } | null;
+  probability: ProbabilityResult | null;
+  probabilityError: string | null;
+  probabilityTrend: { previousPercent: number; deltaPp: number } | null;
+  windmi: LiveWindmiResult | null;
+  oval: (AuroralOval & { earthTime: string }) | null;
+  seriesLength: number;
+  contiguousBins: number;
+  warnings: string[];
+}
+
+export interface LiveSourceOptions {
+  /** Evaluation time for the freshness gate; defaults to Date.now(). */
+  nowMs?: number;
+  /** Missing runs up to this length are filled forward; default 30 min. */
+  maxGapFillMinutes?: number;
+  /** Run WINDMI and oval (default true). Validation may switch it off for fast scans. */
+  computeWindmi?: boolean;
+}
+
+interface ParsedMagRow {
+  timeMs: number;
+  source: LiveSourceId;
+  by: number;
+  bz: number;
+}
+
+interface ParsedWindRow {
+  minuteMs: number;
+  source: LiveSourceId;
+  speed: number;
+  vx: number;
+  n: number;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function finiteOrNaN(value: unknown): number {
+  return typeof value === "number" && Number.isFinite(value) ? value : Number.NaN;
+}
+
+function parseSwpcTime(value: unknown): number {
+  if (typeof value !== "string") return Number.NaN;
+  const text = value.trim();
+  if (!text) return Number.NaN;
+  // SWPC time_tag has no timezone suffix but is UTC.
+  const ms = Date.parse(/[Zz]|[+-]\d\d:?\d\d$/.test(text) ? text : `${text}Z`);
+  return Number.isFinite(ms) ? ms : Number.NaN;
+}
+
+function normalizeSource(value: unknown): string {
+  return typeof value === "string" ? value.trim().toUpperCase() : "";
+}
+
+export function liveSourceLabel(source: LiveSourceId | null): string {
+  if (source === LIVE_PRIMARY_SOURCE) return "SOLAR-1";
+  if (source === LIVE_BACKUP_SOURCE) return "ACE";
+  return "Keine zulässige Quelle";
+}
+
+function classifyRow(
+  raw: unknown,
+  ignored: LiveSourceIgnoredCounts,
+): { source: LiveSourceId; row: Record<string, unknown> } | null {
+  if (!isRecord(raw)) return null;
+  const source = normalizeSource(raw.source);
+  if (!ALLOWED_SOURCES.has(source)) {
+    if (FORBIDDEN_SOURCES.has(source)) ignored.forbidden++;
+    else ignored.unknown++;
+    return null;
+  }
+  if (raw.active !== true) {
+    ignored.inactive++;
+    return null;
+  }
+  return { source: source as LiveSourceId, row: raw };
+}
+
+function parseMagPayload(payload: unknown, ignored: LiveSourceIgnoredCounts): ParsedMagRow[] {
+  if (!Array.isArray(payload)) return [];
+  const out: ParsedMagRow[] = [];
+  for (const raw of payload) {
+    const classified = classifyRow(raw, ignored);
+    if (!classified) continue;
+    const timeMs = parseSwpcTime(classified.row.time_tag);
+    if (!Number.isFinite(timeMs)) continue;
+    out.push({
+      timeMs,
+      source: classified.source,
+      by: finiteOrNaN(classified.row.by_gsm),
+      bz: finiteOrNaN(classified.row.bz_gsm),
+    });
+  }
+  return out;
+}
+
+function parseWindPayload(payload: unknown, ignored: LiveSourceIgnoredCounts): ParsedWindRow[] {
+  if (!Array.isArray(payload)) return [];
+  const out: ParsedWindRow[] = [];
+  for (const raw of payload) {
+    const classified = classifyRow(raw, ignored);
+    if (!classified) continue;
+    const timeMs = parseSwpcTime(classified.row.time_tag);
+    if (!Number.isFinite(timeMs)) continue;
+    out.push({
+      minuteMs: Math.floor(timeMs / MINUTE_MS) * MINUTE_MS,
+      source: classified.source,
+      speed: finiteOrNaN(classified.row.proton_speed),
+      vx: finiteOrNaN(classified.row.proton_vx_gse),
+      n: finiteOrNaN(classified.row.proton_density),
+    });
+  }
+  return out;
+}
+
+/**
+ * Select the single allowed source and return its complete magnetometer/plasma
+ * pairs. Never mixes sources, never uses DSCOVR, IMAP, unknown or inactive rows.
+ */
+export function selectLiveSource(magPayload: unknown, windPayload: unknown): LiveSourceSelection {
+  const ignored: LiveSourceIgnoredCounts = { forbidden: 0, unknown: 0, inactive: 0 };
+  const magRows = parseMagPayload(magPayload, ignored);
+  const windRows = parseWindPayload(windPayload, ignored);
+
+  const pairsFor = (source: LiveSourceId): LiveSourcePair[] => {
+    // Older pipeline behaviour: duplicate wind minutes keep the last row.
+    const windByMinute = new Map<number, ParsedWindRow>();
+    for (const row of windRows) {
+      if (row.source === source) windByMinute.set(row.minuteMs, row);
+    }
+    const pairs: LiveSourcePair[] = [];
+    for (const m of magRows) {
+      if (m.source !== source) continue;
+      const key = Math.floor(m.timeMs / MINUTE_MS);
+      const w =
+        windByMinute.get(key * MINUTE_MS) ??
+        windByMinute.get((key - 1) * MINUTE_MS) ??
+        windByMinute.get((key + 1) * MINUTE_MS);
+      const v = w
+        ? Number.isFinite(w.speed)
+          ? w.speed
+          : Number.isFinite(w.vx)
+            ? Math.abs(w.vx)
+            : Number.NaN
+        : Number.NaN;
+      const n = w ? w.n : Number.NaN;
+      if (
+        !Number.isFinite(m.by) ||
+        !Number.isFinite(m.bz) ||
+        !Number.isFinite(v) ||
+        !Number.isFinite(n)
+      ) {
+        continue;
+      }
+      pairs.push({ t: m.timeMs, by: m.by, bz: m.bz, v, n });
+    }
+    pairs.sort((a, b) => a.t - b.t);
+    return pairs;
+  };
+
+  const primaryRows = pairsFor(LIVE_PRIMARY_SOURCE);
+  const backupRows = pairsFor(LIVE_BACKUP_SOURCE);
+  const primaryNewest = primaryRows.length > 0 ? primaryRows[primaryRows.length - 1].t : null;
+  const backupNewest = backupRows.length > 0 ? backupRows[backupRows.length - 1].t : null;
+  const backupIsClearlyNewer =
+    primaryNewest !== null &&
+    backupNewest !== null &&
+    primaryNewest + LIVE_SOURCE_MAX_AGE_MINUTES * MINUTE_MS < backupNewest;
+  // SOLAR1 is primary while usable pairs exist and are at most 15 minutes
+  // older than usable ACE pairs. Otherwise the fresh ACE backup takes over.
+  const chosen: LiveSourceId | null =
+    primaryNewest === null
+      ? backupNewest !== null
+        ? LIVE_BACKUP_SOURCE
+        : null
+      : backupIsClearlyNewer
+        ? LIVE_BACKUP_SOURCE
+        : LIVE_PRIMARY_SOURCE;
+  const rows =
+    chosen === LIVE_PRIMARY_SOURCE ? primaryRows : chosen === LIVE_BACKUP_SOURCE ? backupRows : [];
+  return {
+    source: chosen,
+    label: liveSourceLabel(chosen),
+    fallbackUsed: chosen === LIVE_BACKUP_SOURCE,
+    rows,
+    referenceMs: rows.length > 0 ? rows[rows.length - 1].t : null,
+    ignored,
+  };
+}
+
+export function isValidLiveBin(point: Pick<FiveMinutePoint, "by" | "bz" | "v" | "n">): boolean {
+  return (
+    Number.isFinite(point.by) &&
+    Number.isFinite(point.bz) &&
+    Number.isFinite(point.v) &&
+    Number.isFinite(point.n)
+  );
+}
+
+/**
+ * Fill runs of missing bins forward with the previous valid bin when the
+ * complete run is at most `maxGapFillMinutes` long. Longer runs stay empty.
+ */
+export function fillShortGridGaps(
+  grid: FiveMinutePoint[],
+  maxGapFillMinutes = LIVE_GAP_FILL_DEFAULT_MINUTES,
+): FiveMinutePoint[] {
+  const out = grid.map((p) => ({ ...p }));
+  const maxMissingBins = Math.max(0, Math.floor(maxGapFillMinutes / 5));
+  let previousValid: FiveMinutePoint | null = null;
+  let i = 0;
+  while (i < out.length) {
+    if (isValidLiveBin(out[i])) {
+      previousValid = out[i];
+      i++;
+      continue;
+    }
+    let j = i;
+    while (j < out.length && !isValidLiveBin(out[j])) j++;
+    const run = j - i;
+    if (previousValid && maxMissingBins > 0 && run <= maxMissingBins) {
+      for (let k = i; k < j; k++) {
+        out[k] = {
+          t: out[k].t,
+          by: previousValid.by,
+          bz: previousValid.bz,
+          v: previousValid.v,
+          n: previousValid.n,
+        };
+      }
+      previousValid = out[j - 1];
+    }
+    i = j;
+  }
+  return out;
+}
+
+/** Fixed UTC 5-minute grid from the oldest to the newest pair; empty bins stay NaN. */
+export function buildLiveFiveMinuteGrid(
+  rows: LiveSourcePair[],
+  maxGapFillMinutes = LIVE_GAP_FILL_DEFAULT_MINUTES,
+): LiveGridBin[] {
+  if (rows.length === 0) return [];
+  const ordered = rows.slice().sort((a, b) => a.t - b.t);
+  const firstBin = Math.floor(ordered[0].t / LIVE_STEP_MS) * LIVE_STEP_MS;
+  const lastBin = Math.floor(ordered[ordered.length - 1].t / LIVE_STEP_MS) * LIVE_STEP_MS;
+  const count = Math.round((lastBin - firstBin) / LIVE_STEP_MS) + 1;
+  const sums = Array.from({ length: count }, () => ({ by: 0, bz: 0, v: 0, n: 0, k: 0 }));
+  for (const row of ordered) {
+    const idx = Math.round((Math.floor(row.t / LIVE_STEP_MS) * LIVE_STEP_MS - firstBin) / LIVE_STEP_MS);
+    if (idx < 0 || idx >= count) continue;
+    const bin = sums[idx];
+    if (Number.isFinite(row.by)) bin.by += row.by;
+    if (Number.isFinite(row.bz)) bin.bz += row.bz;
+    if (Number.isFinite(row.v)) bin.v += row.v;
+    if (Number.isFinite(row.n)) bin.n += row.n;
+    bin.k++;
+  }
+  const raw: FiveMinutePoint[] = sums.map((bin, idx) => {
+    if (bin.k === 0) {
+      return { t: firstBin + idx * LIVE_STEP_MS, by: Number.NaN, bz: Number.NaN, v: Number.NaN, n: Number.NaN };
+    }
+    return {
+      t: firstBin + idx * LIVE_STEP_MS,
+      by: bin.by / bin.k,
+      bz: bin.bz / bin.k,
+      v: bin.v / bin.k,
+      n: bin.n / bin.k,
+    };
+  });
+  return fillShortGridGaps(raw, maxGapFillMinutes);
+}
+
+/** Number of consecutive valid bins ending at `endIndex` (inclusive). */
+export function countContiguousValidEndingAt(grid: FiveMinutePoint[], endIndex: number): number {
+  let count = 0;
+  for (let i = Math.min(endIndex, grid.length - 1); i >= 0; i--) {
+    if (!isValidLiveBin(grid[i])) break;
+    count++;
+  }
+  return count;
+}
+
+function toPoint(bin: FiveMinutePoint): FiveMinutePoint {
+  return { t: bin.t, by: bin.by, bz: bin.bz, v: bin.v, n: bin.n };
+}
+
+/** Apply the source policy and build the fixed 5-minute series for the main model. */
+export function buildLiveSourceSeries(
+  magPayload: unknown,
+  windPayload: unknown,
+  options: LiveSourceOptions = {},
+): LiveSourceSeries {
+  const nowMs = options.nowMs ?? Date.now();
+  const maxGapFillMinutes = options.maxGapFillMinutes ?? LIVE_GAP_FILL_DEFAULT_MINUTES;
+  const selection = selectLiveSource(magPayload, windPayload);
+  const referenceMs = selection.referenceMs;
+  let dataAgeMinutes: number | null = null;
+  let stale = false;
+  if (referenceMs !== null) {
+    const ageMs = nowMs - referenceMs;
+    dataAgeMinutes = Math.max(0, Math.ceil(ageMs / MINUTE_MS));
+    stale = ageMs > LIVE_SOURCE_MAX_AGE_MINUTES * MINUTE_MS;
+  }
+  if (selection.source === null || referenceMs === null) {
+    return {
+      selection,
+      grid: [],
+      displayGrid: [],
+      displayBins: [],
+      historyBins: [],
+      probabilityBins: null,
+      trendBins: null,
+      contiguousBins: 0,
+      stale: false,
+      dataAgeMinutes: null,
+      maxGapFillMinutes,
+    };
+  }
+
+  const historyCutoff = referenceMs - WINDMI_HISTORY_MS;
+  const rows48 = selection.rows.filter((row) => row.t >= historyCutoff);
+  const grid = buildLiveFiveMinuteGrid(rows48, maxGapFillMinutes);
+  const latestBinT = Math.floor(referenceMs / LIVE_STEP_MS) * LIVE_STEP_MS;
+  const displayStart = latestBinT - DISPLAY_WINDOW_MS;
+  const displayGrid = grid.filter((bin) => bin.t >= displayStart);
+  const displayBins = displayGrid.filter(isValidLiveBin).map(toPoint);
+  const historyBins = grid.filter((bin) => bin.t < displayStart && isValidLiveBin(bin)).map(toPoint);
+
+  const contiguousBins =
+    displayGrid.length > 0 ? countContiguousValidEndingAt(displayGrid, displayGrid.length - 1) : 0;
+  let probabilityBins: FiveMinutePoint[] | null = null;
+  if (contiguousBins >= MIN_SERIES_LENGTH) {
+    probabilityBins = displayGrid
+      .slice(displayGrid.length - MIN_SERIES_LENGTH)
+      .map(toPoint);
+  }
+
+  const trendTarget = latestBinT - 60 * MINUTE_MS;
+  const trendIndex = displayGrid.findIndex((bin) => bin.t === trendTarget);
+  let trendBins: FiveMinutePoint[] | null = null;
+  if (
+    trendIndex >= 0 &&
+    isValidLiveBin(displayGrid[trendIndex]) &&
+    countContiguousValidEndingAt(displayGrid, trendIndex) >= MIN_SERIES_LENGTH
+  ) {
+    trendBins = displayGrid
+      .slice(trendIndex - MIN_SERIES_LENGTH + 1, trendIndex + 1)
+      .map(toPoint);
+  }
+
+  return {
+    selection,
+    grid,
+    displayGrid,
+    displayBins,
+    historyBins,
+    probabilityBins,
+    trendBins,
+    contiguousBins,
+    stale,
+    dataAgeMinutes,
+    maxGapFillMinutes,
+  };
+}
+
+/**
+ * Run the main pipeline (source policy, grid, model 3.0.0, WINDMI, oval) on the
+ * two raw SWPC payloads. Pure and deterministic for a given `nowMs`.
+ */
+export function buildLiveSourceForecast(
+  magPayload: unknown,
+  windPayload: unknown,
+  options: LiveSourceOptions = {},
+): LiveSourceForecastCore {
+  const series = buildLiveSourceSeries(magPayload, windPayload, options);
+  const selection = series.selection;
+  const sourceInfo: LiveSourceInfo = {
+    id: selection.source,
+    name: selection.label,
+    fallbackUsed: selection.fallbackUsed,
+    magLatest: selection.referenceMs !== null ? new Date(selection.referenceMs).toISOString() : null,
+    windLatest: selection.referenceMs !== null ? new Date(selection.referenceMs).toISOString() : null,
+    stale: series.stale,
+    dataAgeMinutes: series.dataAgeMinutes,
+    ignoredForbiddenRows: selection.ignored.forbidden,
+    ignoredUnknownRows: selection.ignored.unknown,
+    ignoredInactiveRows: selection.ignored.inactive,
+  };
+  const warnings: string[] = [];
+  const empty: LiveSourceForecastCore = {
+    source: sourceInfo,
+    current: null,
+    delayMinutes: null,
+    coupling: null,
+    probability: null,
+    probabilityError: null,
+    probabilityTrend: null,
+    windmi: null,
+    oval: null,
+    seriesLength: 0,
+    contiguousBins: 0,
+    warnings,
+  };
+  if (selection.source === null || selection.referenceMs === null || series.displayBins.length === 0) {
+    empty.probabilityError =
+      "Keine nutzbare aktive SWPC-Quelle: SOLAR-1 und ACE liefern keine aktiven, vollständigen Magnetfeld- und Plasmawerte (DSCOVR/IMAP und unbekannte Quellen werden verworfen; Quellen werden nie gemischt).";
+    return empty;
+  }
+
+  const latest = selection.rows[selection.rows.length - 1];
+  const latestBin = series.displayBins[series.displayBins.length - 1];
+  const delaySeconds = (1.5e9 - 10 * RE) / (Math.max(latest.v, 50) * 1000);
+  const delayMinutes = +(delaySeconds / 60).toFixed(0);
+
+  const current = {
+    time: new Date(latestBin.t).toISOString(),
+    by: +latestBin.by.toFixed(2),
+    bz: +latestBin.bz.toFixed(2),
+    bt: +Math.hypot(latestBin.by, latestBin.bz).toFixed(2),
+    v: +latestBin.v.toFixed(1),
+    n: +latestBin.n.toFixed(2),
+  };
+
+  let probability: ProbabilityResult | null = null;
+  let probabilityError: string | null = null;
+  if (series.stale) {
+    probabilityError = `SWPC-Daten veraltet: Die jüngste nutzbare Beobachtung der Quelle ${selection.label} ist ${series.dataAgeMinutes} min alt (Grenze ${LIVE_SOURCE_MAX_AGE_MINUTES} min). Deshalb wird keine Wahrscheinlichkeit berechnet.`;
+  } else if (series.probabilityBins) {
+    probability = predictOnsetProbability(series.probabilityBins, PROB_MODEL);
+    if (!probability) {
+      probabilityError = "Merkmale konnten aus den verfügbaren Daten nicht berechnet werden.";
+    }
+  } else {
+    probabilityError = `Zu wenige durchgehende 5-Minuten-Werte für das Wahrscheinlichkeitsmodell (${series.contiguousBins} von mindestens ${MIN_SERIES_LENGTH}). Es werden höchstens ${series.maxGapFillMinutes} Minuten Lücke aufgefüllt.`;
+  }
+
+  let probabilityTrend: LiveSourceForecastCore["probabilityTrend"] = null;
+  if (probability && !series.stale && series.trendBins) {
+    const earlier = predictOnsetProbability(series.trendBins, PROB_MODEL);
+    if (earlier) {
+      probabilityTrend = {
+        previousPercent: earlier.percent,
+        deltaPp: +((probability.probability - earlier.probability) * 100).toFixed(1),
+      };
+    }
+  }
+
+  const lastNewell = newellRate(latestBin.by, latestBin.bz, latestBin.v);
+  const tail = series.displayBins.slice(-6);
+  const mean30 = tail.reduce((sum, p) => sum + newellRate(p.by, p.bz, p.v), 0) / tail.length;
+  const coupling = { newellNow: +lastNewell.toFixed(0), newellMean30: +mean30.toFixed(0) };
+
+  let windmi: LiveWindmiResult | null = null;
+  let oval: LiveSourceForecastCore["oval"] = null;
+  const computeWindmi = options.computeWindmi !== false;
+  if (computeWindmi) {
+    if (series.displayBins.length >= LIVE_WINDMI_MIN_BINS) {
+      if (
+        series.historyBins.length === 0 ||
+        latest.t - series.historyBins[0].t < WINDMI_HISTORY_MS
+      ) {
+        warnings.push("Wenig Vorgeschichte für WINDMI; das Modell kann sich noch einschwingen.");
+      }
+      const samples: SolarWindSample[] = [...series.historyBins, ...series.displayBins].map((p) => ({
+        t: p.t,
+        by: p.by,
+        bz: p.bz,
+        v: p.v,
+      }));
+      const historyLength = series.historyBins.length;
+      const sim = simulateWindmi(samples, { dtSeconds: 5, lambdaAL: 3275 });
+      const al = sim.alModel.slice(historyLength);
+      const firstDisplayT = series.displayBins[0].t;
+      const onsets = detectOnsets5Min(sim.alModel, sim.times).filter((o) => o.time >= firstDisplayT);
+      windmi = {
+        alNow: +al[al.length - 1].toFixed(1),
+        alMin: +Math.min(...al).toFixed(1),
+        alMax: +Math.max(...al).toFixed(1),
+        times: sim.times.slice(historyLength).map((t) => new Date(t).toISOString()),
+        al: al.map((x) => +x.toFixed(1)),
+        bz: series.displayBins.map((p) => +p.bz.toFixed(2)),
+        v: series.displayBins.map((p) => +p.v.toFixed(1)),
+        vswKv: sim.vsw.slice(historyLength).map((x) => +(x / 1000).toFixed(2)),
+        onsets: onsets.map((o) => ({
+          time: new Date(o.time).toISOString(),
+          minutesAgo: +((latest.t - o.time) / MINUTE_MS).toFixed(0),
+          alAtOnset: +o.alAtOnset.toFixed(1),
+        })),
+      };
+      const ovalRaw = predictAuroralOval(windmi.alNow);
+      if (ovalRaw) {
+        oval = { ...ovalRaw, earthTime: new Date(latestBin.t + delayMinutes * MINUTE_MS).toISOString() };
+      }
+    } else {
+      warnings.push("Zu wenige Solarwind-Daten für den WINDMI-Lauf.");
+    }
+  }
+
+  if (series.stale) {
+    warnings.push(
+      `SWPC-Daten veraltet: jüngste nutzbare Beobachtung der Quelle ${selection.label} ist ${series.dataAgeMinutes} min alt (Grenze ${LIVE_SOURCE_MAX_AGE_MINUTES} min).`,
+    );
+  } else if (series.contiguousBins < MIN_SERIES_LENGTH) {
+    warnings.push(
+      `Datenlücke: Für die Wahrscheinlichkeit fehlen durchgehende 5-Minuten-Werte (${series.contiguousBins} von mindestens ${MIN_SERIES_LENGTH}).`,
+    );
+  }
+  if (latest.v > 900 || latest.v < 150) {
+    warnings.push("Ungewöhnliche Solarwind-Geschwindigkeit; Datenquelle prüfen.");
+  }
+
+  return {
+    source: sourceInfo,
+    current,
+    delayMinutes,
+    coupling,
+    probability,
+    probabilityError,
+    probabilityTrend,
+    windmi,
+    oval,
+    seriesLength: series.displayBins.length,
+    contiguousBins: series.contiguousBins,
+    warnings,
+  };
+}

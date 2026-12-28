@@ -1,0 +1,32 @@
+{
+  "name": "substorm-aurora-data",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Daten, Modelle, Skripte und Prüfberichte für die Substurm-Vorhersage (Quelle für die PWA)",
+  "scripts": {
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "validate:live-source": "node --experimental-strip-types scripts/validate-live-source.mts",
+    "live:log": "node --experimental-strip-types scripts/live-forecast-log.mts",
+    "live:evaluate": "node --experimental-strip-types scripts/evaluate-live-log.mts",
+    "onset:log": "node --experimental-strip-types scripts/onset-forecast-log.mts",
+    "onset:evaluate": "node --experimental-strip-types scripts/evaluate-onset-log.mts",
+    "activity:log": "node --experimental-strip-types scripts/activity-forecast-log.mts",
+    "activity:evaluate": "node --experimental-strip-types scripts/evaluate-activity-log.mts",
+    "validate:live": "node scripts/validate-live.mjs",
+    "validate:ground": "node --experimental-strip-types scripts/validate-ground-substorm.mts",
+    "validate:model": "node scripts/train-probabilistic.mjs",
+    "model:train": "node scripts/train-probabilistic-long.mjs",
+    "storms:build": "node --experimental-strip-types scripts/build-storm-replay.mts",
+    "places:build": "node scripts/build-places.mjs",
+    "check:oval": "node --experimental-strip-types scripts/check-oval-satellite.mts",
+    "check:oval:all": "node --experimental-strip-types scripts/check-oval-satellite-all.mts",
+    "release:prepare": "node --experimental-strip-types scripts/release-manifest.mts --write",
+    "release:verify": "node --experimental-strip-types scripts/release-manifest.mts --verify"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,1359 @@
+{
+  "schema": "live-source-validation/2",
+  "generatedAt": "2026-12-28T15:27:18.041Z",
+  "model": {
+    "version": "3.0.0",
+    "changed": false
+  },
+  "data": {
+    "source": "ACE 1-min archive (NOAA SWPC archive via NASA Solarsoft); SOLAR-1 1-min science files from NOAA NCEI; AL 1-min provisional from WDC Kyoto HAPI (min_ae)",
+    "ace": {
+      "source": "ACE 1-min real-time archive (NOAA SWPC archive via NASA Solarsoft); MAG + SWEPAM joined per minute",
+      "joinedMinutes": 5136
+    },
+    "solar1": {
+      "source": "NOAA NCEI SOLAR-1 science products: sci_mag-l3_solar1 (MAG L3, 1-min, GSM b_y/b_z) and sci_swips-l2_solar1 (SWiPS L2, 1-min, proton_v_gse/proton_n); NetCDF-4 parsed in-project",
+      "magMinutes": 5760,
+      "swipsValidMinutes": 5726,
+      "pairedMinutes": 5757,
+      "pairing": "MAG und SWiPS nur innerhalb SOLAR-1; MAG-Minute gefloort, SWiPS-Sweep-Mitte auf volle Minute gerundet; Paarung gleiche Minute, sonst ±1 min; v = |proton_v_gse|, n = proton_n."
+    },
+    "labels": {
+      "source": "WDC Kyoto HAPI min_ae (1-min-AL, vorläufig)",
+      "definition": "AL-Onsets nach Newell & Gjerloev (2011), 30 min Sperrzeit",
+      "minutes": 5760,
+      "onsets": 10
+    },
+    "start": "2026-10-23T00:00:00.000Z",
+    "endExclusive": "2026-10-27T00:00:00.000Z",
+    "days": 4,
+    "joinedMinutes": 5136,
+    "testWindow": {
+      "start": "2026-11-01T00:00:00Z",
+      "endExclusive": "2027-11-01T00:00:00Z",
+      "evaluated": false
+    }
+  },
+  "simulation": {
+    "warmupHours": 48,
+    "hours": 36,
+    "snapshotStepMinutes": 5,
+    "warmupStart": "2026-10-23T00:00:00.000Z",
+    "simulationStart": "2026-10-25T00:00:00.000Z",
+    "simulationEnd": "2026-10-26T12:00:00.000Z",
+    "solar1StopsAt": "2026-10-25T12:00:00.000Z",
+    "aceStartsAt": "2026-10-25T10:00:00.000Z",
+    "sourcePolicy": "Nur aktive SOLAR1/ACE-Zeilen; DSCOVR, IMAP, unbekannte und inaktive Zeilen mit Extremwerten werden verworfen; Quellen werden nie gemischt; SOLAR1 primär bis 15 min älter als ACE, sonst ACE-Backup; 15-min-Aktualitätsgrenze.",
+    "scenarios": [
+      {
+        "id": "handover_clean",
+        "gapMinutes": 0,
+        "gapStart": null,
+        "gapEnd": null,
+        "aceStartRows": 2029,
+        "solar1Rows": 3220,
+        "contaminantRows": 4330,
+        "byFillMinutes": {
+          "0": {
+            "snapshots": 433,
+            "sourceSolar1": 148,
+            "sourceAce": 285,
+            "sourceNone": 0,
+            "probabilityAvailable": 259,
+            "probabilityAvailableFraction": 0.5982,
+            "switchAt": "2026-10-25T12:20:00.000Z",
+            "probabilityAfterSwitch": 158,
+            "recoveryMinutes": 635,
+            "referenceSourceMismatch": 0,
+            "probabilityAvailabilityMismatch": 0,
+            "probabilityMaxAbsDiff": 0,
+            "featureMaxAbsDiff": 0,
+            "contiguousMismatch": 0,
+            "windmiSamples": 38,
+            "windmiNullMismatch": 0,
+            "windmiAlMaxAbsDiffNt": 0,
+            "ovalUsedAlMaxAbsDiffNt": 0,
+            "ovalEarthTimeMismatch": 0
+          },
+          "10": {
+            "snapshots": 433,
+            "sourceSolar1": 148,
+            "sourceAce": 285,
+            "sourceNone": 0,
+            "probabilityAvailable": 413,
+            "probabilityAvailableFraction": 0.9538,
+            "switchAt": "2026-10-25T12:20:00.000Z",
+            "probabilityAfterSwitch": 265,
+            "recoveryMinutes": 100,
+            "referenceSourceMismatch": 0,
+            "probabilityAvailabilityMismatch": 0,
+            "probabilityMaxAbsDiff": 0,
+            "featureMaxAbsDiff": 0,
+            "contiguousMismatch": 0,
+            "windmiSamples": 38,
+            "windmiNullMismatch": 0,
+            "windmiAlMaxAbsDiffNt": 0,
+            "ovalUsedAlMaxAbsDiffNt": 0,
+            "ovalEarthTimeMismatch": 0
+          },
+          "20": {
+            "snapshots": 433,
+            "sourceSolar1": 148,
+            "sourceAce": 285,
+            "sourceNone": 0,
+            "probabilityAvailable": 413,
+            "probabilityAvailableFraction": 0.9538,
+            "switchAt": "2026-10-25T12:20:00.000Z",
+            "probabilityAfterSwitch": 265,
+            "recoveryMinutes": 100,
+            "referenceSourceMismatch": 0,
+            "probabilityAvailabilityMismatch": 0,
+            "probabilityMaxAbsDiff": 0,
+            "featureMaxAbsDiff": 0,
+            "contiguousMismatch": 0,
+            "windmiSamples": 38,
+            "windmiNullMismatch": 0,
+            "windmiAlMaxAbsDiffNt": 0,
+            "ovalUsedAlMaxAbsDiffNt": 0,
+            "ovalEarthTimeMismatch": 0
+          },
+          "30": {
+            "snapshots": 433,
+            "sourceSolar1": 148,
+            "sourceAce": 285,
+            "sourceNone": 0,
+            "probabilityAvailable": 413,
+            "probabilityAvailableFraction": 0.9538,
+            "switchAt": "2026-10-25T12:20:00.000Z",
+            "probabilityAfterSwitch": 265,
+            "recoveryMinutes": 100,
+            "referenceSourceMismatch": 0,
+            "probabilityAvailabilityMismatch": 0,
+            "probabilityMaxAbsDiff": 0,
+            "featureMaxAbsDiff": 0,
+            "contiguousMismatch": 0,
+            "windmiSamples": 38,
+            "windmiNullMismatch": 0,
+            "windmiAlMaxAbsDiffNt": 0,
+            "ovalUsedAlMaxAbsDiffNt": 0,
+            "ovalEarthTimeMismatch": 0
+          }
+        }
+      },
+      {
+        "id": "handover_gap10",
+        "gapMinutes": 10,
+        "gapStart": "2026-10-25T11:25:00.000Z",
+        "gapEnd": "2026-10-25T11:35:00.000Z",
+        "aceStartRows": 2020,
+        "solar1Rows": 3220,
+        "contaminantRows": 4330,
+        "byFillMinutes": {
+          "0": {
+            "snapshots": 433,
+            "sourceSolar1": 148,
+            "sourceAce": 285,
+            "sourceNone": 0,
+            "probabilityAvailable": 259,
+            "probabilityAvailableFraction": 0.5982,
+            "switchAt": "2026-10-25T12:20:00.000Z",
+            "probabilityAfterSwitch": 158,
+            "recoveryMinutes": 635,
+            "referenceSourceMismatch": 0,
+            "probabilityAvailabilityMismatch": 0,
+            "probabilityMaxAbsDiff": 0,
+            "featureMaxAbsDiff": 0,
+            "contiguousMismatch": 0,
+            "windmiSamples": 38,
+            "windmiNullMismatch": 0,
+            "windmiAlMaxAbsDiffNt": 0,
+            "ovalUsedAlMaxAbsDiffNt": 0,
+            "ovalEarthTimeMismatch": 0
+          },
+          "10": {
+            "snapshots": 433,
+            "sourceSolar1": 148,
+            "sourceAce": 285,
+            "sourceNone": 0,
+            "probabilityAvailable": 413,
+            "probabilityAvailableFraction": 0.9538,
+            "switchAt": "2026-10-25T12:20:00.000Z",
+            "probabilityAfterSwitch": 265,
+            "recoveryMinutes": 100,
+            "referenceSourceMismatch": 0,
+            "probabilityAvailabilityMismatch": 0,
+            "probabilityMaxAbsDiff": 0,
+            "featureMaxAbsDiff": 0,
+            "contiguousMismatch": 0,
+            "windmiSamples": 38,
+            "windmiNullMismatch": 0,
+            "windmiAlMaxAbsDiffNt": 0,
+            "ovalUsedAlMaxAbsDiffNt": 0,
+            "ovalEarthTimeMismatch": 0
+          },
+          "20": {
+            "snapshots": 433,
+            "sourceSolar1": 148,
+            "sourceAce": 285,
+            "sourceNone": 0,
+            "probabilityAvailable": 413,
+            "probabilityAvailableFraction": 0.9538,
+            "switchAt": "2026-10-25T12:20:00.000Z",
+            "probabilityAfterSwitch": 265,
+            "recoveryMinutes": 100,
+            "referenceSourceMismatch": 0,
+            "probabilityAvailabilityMismatch": 0,
+            "probabilityMaxAbsDiff": 0,
+            "featureMaxAbsDiff": 0,
+            "contiguousMismatch": 0,
+            "windmiSamples": 38,
+            "windmiNullMismatch": 0,
+            "windmiAlMaxAbsDiffNt": 0,
+            "ovalUsedAlMaxAbsDiffNt": 0,
+            "ovalEarthTimeMismatch": 0
+          },
+          "30": {
+            "snapshots": 433,
+            "sourceSolar1": 148,
+            "sourceAce": 285,
+            "sourceNone": 0,
+            "probabilityAvailable": 413,
+            "probabilityAvailableFraction": 0.9538,
+            "switchAt": "2026-10-25T12:20:00.000Z",
+            "probabilityAfterSwitch": 265,
+            "recoveryMinutes": 100,
+            "referenceSourceMismatch": 0,
+            "probabilityAvailabilityMismatch": 0,
+            "probabilityMaxAbsDiff": 0,
+            "featureMaxAbsDiff": 0,
+            "contiguousMismatch": 0,
+            "windmiSamples": 38,
+            "windmiNullMismatch": 0,
+            "windmiAlMaxAbsDiffNt": 0,
+            "ovalUsedAlMaxAbsDiffNt": 0,
+            "ovalEarthTimeMismatch": 0
+          }
+        }
+      },
+      {
+        "id": "handover_gap20",
+        "gapMinutes": 20,
+        "gapStart": "2026-10-25T11:25:00.000Z",
+        "gapEnd": "2026-10-25T11:45:00.000Z",
+        "aceStartRows": 2011,
+        "solar1Rows": 3220,
+        "contaminantRows": 4330,
+        "byFillMinutes": {
+          "0": {
+            "snapshots": 433,
+            "sourceSolar1": 148,
+            "sourceAce": 285,
+            "sourceNone": 0,
+            "probabilityAvailable": 259,
+            "probabilityAvailableFraction": 0.5982,
+            "switchAt": "2026-10-25T12:20:00.000Z",
+            "probabilityAfterSwitch": 158,
+            "recoveryMinutes": 635,
+            "referenceSourceMismatch": 0,
+            "probabilityAvailabilityMismatch": 0,
+            "probabilityMaxAbsDiff": 0,
+            "featureMaxAbsDiff": 0,
+            "contiguousMismatch": 0,
+            "windmiSamples": 38,
+            "windmiNullMismatch": 0,
+            "windmiAlMaxAbsDiffNt": 0,
+            "ovalUsedAlMaxAbsDiffNt": 0,
+            "ovalEarthTimeMismatch": 0
+          },
+          "10": {
+            "snapshots": 433,
+            "sourceSolar1": 148,
+            "sourceAce": 285,
+            "sourceNone": 0,
+            "probabilityAvailable": 392,
+            "probabilityAvailableFraction": 0.9053,
+            "switchAt": "2026-10-25T12:20:00.000Z",
+            "probabilityAfterSwitch": 244,
+            "recoveryMinutes": 205,
+            "referenceSourceMismatch": 0,
+            "probabilityAvailabilityMismatch": 0,
+            "probabilityMaxAbsDiff": 0,
+            "featureMaxAbsDiff": 0,
+            "contiguousMismatch": 0,
+            "windmiSamples": 38,
+            "windmiNullMismatch": 0,
+            "windmiAlMaxAbsDiffNt": 0,
+            "ovalUsedAlMaxAbsDiffNt": 0,
+            "ovalEarthTimeMismatch": 0
+          },
+          "20": {
+            "snapshots": 433,
+            "sourceSolar1": 148,
+            "sourceAce": 285,
+            "sourceNone": 0,
+            "probabilityAvailable": 413,
+            "probabilityAvailableFraction": 0.9538,
+            "switchAt": "2026-10-25T12:20:00.000Z",
+            "probabilityAfterSwitch": 265,
+            "recoveryMinutes": 100,
+            "referenceSourceMismatch": 0,
+            "probabilityAvailabilityMismatch": 0,
+            "probabilityMaxAbsDiff": 0,
+            "featureMaxAbsDiff": 0,
+            "contiguousMismatch": 0,
+            "windmiSamples": 38,
+            "windmiNullMismatch": 0,
+            "windmiAlMaxAbsDiffNt": 0,
+            "ovalUsedAlMaxAbsDiffNt": 0,
+            "ovalEarthTimeMismatch": 0
+          },
+          "30": {
+            "snapshots": 433,
+            "sourceSolar1": 148,
+            "sourceAce": 285,
+            "sourceNone": 0,
+            "probabilityAvailable": 413,
+            "probabilityAvailableFraction": 0.9538,
+            "switchAt": "2026-10-25T12:20:00.000Z",
+            "probabilityAfterSwitch": 265,
+            "recoveryMinutes": 100,
+            "referenceSourceMismatch": 0,
+            "probabilityAvailabilityMismatch": 0,
+            "probabilityMaxAbsDiff": 0,
+            "featureMaxAbsDiff": 0,
+            "contiguousMismatch": 0,
+            "windmiSamples": 38,
+            "windmiNullMismatch": 0,
+            "windmiAlMaxAbsDiffNt": 0,
+            "ovalUsedAlMaxAbsDiffNt": 0,
+            "ovalEarthTimeMismatch": 0
+          }
+        }
+      },
+      {
+        "id": "handover_gap40",
+        "gapMinutes": 40,
+        "gapStart": "2026-10-25T11:05:00.000Z",
+        "gapEnd": "2026-10-25T11:45:00.000Z",
+        "aceStartRows": 1992,
+        "solar1Rows": 3220,
+        "contaminantRows": 4330,
+        "byFillMinutes": {
+          "0": {
+            "snapshots": 433,
+            "sourceSolar1": 148,
+            "sourceAce": 285,
+            "sourceNone": 0,
+            "probabilityAvailable": 259,
+            "probabilityAvailableFraction": 0.5982,
+            "switchAt": "2026-10-25T12:20:00.000Z",
+            "probabilityAfterSwitch": 158,
+            "recoveryMinutes": 635,
+            "referenceSourceMismatch": 0,
+            "probabilityAvailabilityMismatch": 0,
+            "probabilityMaxAbsDiff": 0,
+            "featureMaxAbsDiff": 0,
+            "contiguousMismatch": 0,
+            "windmiSamples": 38,
+            "windmiNullMismatch": 0,
+            "windmiAlMaxAbsDiffNt": 0,
+            "ovalUsedAlMaxAbsDiffNt": 0,
+            "ovalEarthTimeMismatch": 0
+          },
+          "10": {
+            "snapshots": 433,
+            "sourceSolar1": 148,
+            "sourceAce": 285,
+            "sourceNone": 0,
+            "probabilityAvailable": 392,
+            "probabilityAvailableFraction": 0.9053,
+            "switchAt": "2026-10-25T12:20:00.000Z",
+            "probabilityAfterSwitch": 244,
+            "recoveryMinutes": 205,
+            "referenceSourceMismatch": 0,
+            "probabilityAvailabilityMismatch": 0,
+            "probabilityMaxAbsDiff": 0,
+            "featureMaxAbsDiff": 0,
+            "contiguousMismatch": 0,
+            "windmiSamples": 38,
+            "windmiNullMismatch": 0,
+            "windmiAlMaxAbsDiffNt": 0,
+            "ovalUsedAlMaxAbsDiffNt": 0,
+            "ovalEarthTimeMismatch": 0
+          },
+          "20": {
+            "snapshots": 433,
+            "sourceSolar1": 148,
+            "sourceAce": 285,
+            "sourceNone": 0,
+            "probabilityAvailable": 392,
+            "probabilityAvailableFraction": 0.9053,
+            "switchAt": "2026-10-25T12:20:00.000Z",
+            "probabilityAfterSwitch": 244,
+            "recoveryMinutes": 205,
+            "referenceSourceMismatch": 0,
+            "probabilityAvailabilityMismatch": 0,
+            "probabilityMaxAbsDiff": 0,
+            "featureMaxAbsDiff": 0,
+            "contiguousMismatch": 0,
+            "windmiSamples": 38,
+            "windmiNullMismatch": 0,
+            "windmiAlMaxAbsDiffNt": 0,
+            "ovalUsedAlMaxAbsDiffNt": 0,
+            "ovalEarthTimeMismatch": 0
+          },
+          "30": {
+            "snapshots": 433,
+            "sourceSolar1": 148,
+            "sourceAce": 285,
+            "sourceNone": 0,
+            "probabilityAvailable": 392,
+            "probabilityAvailableFraction": 0.9053,
+            "switchAt": "2026-10-25T12:20:00.000Z",
+            "probabilityAfterSwitch": 244,
+            "recoveryMinutes": 205,
+            "referenceSourceMismatch": 0,
+            "probabilityAvailabilityMismatch": 0,
+            "probabilityMaxAbsDiff": 0,
+            "featureMaxAbsDiff": 0,
+            "contiguousMismatch": 0,
+            "windmiSamples": 38,
+            "windmiNullMismatch": 0,
+            "windmiAlMaxAbsDiffNt": 0,
+            "ovalUsedAlMaxAbsDiffNt": 0,
+            "ovalEarthTimeMismatch": 0
+          }
+        }
+      }
+    ]
+  },
+  "gapFillComparison": {
+    "defaultMinutes": 30,
+    "comparedMinutes": [
+      0,
+      10,
+      20,
+      30
+    ],
+    "note": "0/10/20/30 min maximale Vorwärtsfüllung; längere Lücken unterbrechen die Reihe; Wahrscheinlichkeit braucht 49 durchgehende gültige 5-Minuten-Bins bis zum neuesten Bin."
+  },
+  "realSourceSwitch": {
+    "description": "Echtes Zwei-Quellen-Szenario: SOLAR-1 (NCEI MAG L3 + SWiPS L2) und ACE (1-min-Archiv) mit echten Zeilen und definierten Aktivfenstern; Quellenwechsel SOLAR-1 -> ACE -> SOLAR-1 -> ACE.",
+    "snapshots": 1152,
+    "snapshotStepMinutes": 5,
+    "fillMinutesForSkill": 30,
+    "sourcePolicy": "Nur aktive SOLAR1/ACE-Zeilen; DSCOVR, IMAP, unbekannte und inaktive Zeilen mit Extremwerten werden verworfen; Quellen werden nie gemischt; SOLAR1 primär bis 15 min älter als ACE, sonst ACE-Backup; Wahrscheinlichkeit braucht 49 durchgehende gültige 5-Minuten-Bins und max. 15 min Datenalter.",
+    "activeWindows": {
+      "solar1": [
+        [
+          "2026-10-23T00:00:00.000Z",
+          "2026-10-24T00:00:00.000Z"
+        ],
+        [
+          "2026-10-24T22:00:00.000Z",
+          "2026-10-26T00:00:00.000Z"
+        ]
+      ],
+      "ace": [
+        [
+          "2026-10-23T22:00:00.000Z",
+          "2026-10-24T22:00:00.000Z"
+        ],
+        [
+          "2026-10-25T22:00:00.000Z",
+          "2026-10-27T00:00:00.000Z"
+        ]
+      ]
+    },
+    "inputRows": {
+      "solar1": 5757,
+      "ace": 5136,
+      "contaminants": 11520
+    },
+    "byFillMinutes": {
+      "0": {
+        "snapshots": 1152,
+        "sourceSolar1": 608,
+        "sourceAce": 544,
+        "sourceNone": 0,
+        "probabilityAvailable": 950,
+        "probabilityAvailableFraction": 0.8247,
+        "switches": [
+          {
+            "at": "2026-10-24T00:20:00.000Z",
+            "from": "SOLAR1",
+            "to": "ACE",
+            "recoveryMinutes": 190
+          },
+          {
+            "at": "2026-10-24T22:00:00.000Z",
+            "from": "ACE",
+            "to": "SOLAR1",
+            "recoveryMinutes": 240
+          },
+          {
+            "at": "2026-10-26T00:20:00.000Z",
+            "from": "SOLAR1",
+            "to": "ACE",
+            "recoveryMinutes": 105
+          }
+        ],
+        "referenceSourceMismatch": 0,
+        "probabilityAvailabilityMismatch": 0,
+        "probabilityMaxAbsDiff": 0,
+        "featureMaxAbsDiff": 0,
+        "contiguousMismatch": 0
+      },
+      "10": {
+        "snapshots": 1152,
+        "sourceSolar1": 608,
+        "sourceAce": 544,
+        "sourceNone": 0,
+        "probabilityAvailable": 1015,
+        "probabilityAvailableFraction": 0.8811,
+        "switches": [
+          {
+            "at": "2026-10-24T00:20:00.000Z",
+            "from": "SOLAR1",
+            "to": "ACE",
+            "recoveryMinutes": 100
+          },
+          {
+            "at": "2026-10-24T22:00:00.000Z",
+            "from": "ACE",
+            "to": "SOLAR1",
+            "recoveryMinutes": 240
+          },
+          {
+            "at": "2026-10-26T00:20:00.000Z",
+            "from": "SOLAR1",
+            "to": "ACE",
+            "recoveryMinutes": 105
+          }
+        ],
+        "referenceSourceMismatch": 0,
+        "probabilityAvailabilityMismatch": 0,
+        "probabilityMaxAbsDiff": 0,
+        "featureMaxAbsDiff": 0,
+        "contiguousMismatch": 0
+      },
+      "20": {
+        "snapshots": 1152,
+        "sourceSolar1": 608,
+        "sourceAce": 544,
+        "sourceNone": 0,
+        "probabilityAvailable": 1015,
+        "probabilityAvailableFraction": 0.8811,
+        "switches": [
+          {
+            "at": "2026-10-24T00:20:00.000Z",
+            "from": "SOLAR1",
+            "to": "ACE",
+            "recoveryMinutes": 100
+          },
+          {
+            "at": "2026-10-24T22:00:00.000Z",
+            "from": "ACE",
+            "to": "SOLAR1",
+            "recoveryMinutes": 240
+          },
+          {
+            "at": "2026-10-26T00:20:00.000Z",
+            "from": "SOLAR1",
+            "to": "ACE",
+            "recoveryMinutes": 105
+          }
+        ],
+        "referenceSourceMismatch": 0,
+        "probabilityAvailabilityMismatch": 0,
+        "probabilityMaxAbsDiff": 0,
+        "featureMaxAbsDiff": 0,
+        "contiguousMismatch": 0
+      },
+      "30": {
+        "snapshots": 1152,
+        "sourceSolar1": 608,
+        "sourceAce": 544,
+        "sourceNone": 0,
+        "probabilityAvailable": 1015,
+        "probabilityAvailableFraction": 0.8811,
+        "switches": [
+          {
+            "at": "2026-10-24T00:20:00.000Z",
+            "from": "SOLAR1",
+            "to": "ACE",
+            "recoveryMinutes": 100
+          },
+          {
+            "at": "2026-10-24T22:00:00.000Z",
+            "from": "ACE",
+            "to": "SOLAR1",
+            "recoveryMinutes": 240
+          },
+          {
+            "at": "2026-10-26T00:20:00.000Z",
+            "from": "SOLAR1",
+            "to": "ACE",
+            "recoveryMinutes": 105
+          }
+        ],
+        "referenceSourceMismatch": 0,
+        "probabilityAvailabilityMismatch": 0,
+        "probabilityMaxAbsDiff": 0,
+        "featureMaxAbsDiff": 0,
+        "contiguousMismatch": 0
+      }
+    },
+    "windmiOvalParity": {
+      "fillMinutes": 30,
+      "samples": 35,
+      "windmiNullMismatch": 0,
+      "windmiAlMaxAbsDiffNt": 0,
+      "ovalNullMismatch": 0,
+      "ovalUsedAlMaxAbsDiffNt": 0,
+      "ovalEarthTimeMismatch": 0
+    },
+    "skill": {
+      "fillMinutes": 30,
+      "horizonMinutes": 60,
+      "referenceTime": "Erdezeit = neuester 5-Minuten-Bin + Laufzeit delayMinutes, auf volle Minute gerundet",
+      "label": "AL-Onsets nach Newell & Gjerloev (2011) auf 1-min-AL (WDC Kyoto min_ae, vorläufig)",
+      "snapshotsWithProbability": 1015,
+      "evaluatedSnapshots": 985,
+      "droppedNoAlCoverage": 30,
+      "onsetsTotal": 10,
+      "overall": {
+        "n": 985,
+        "positives": 121,
+        "baseRate": 0.1228,
+        "meanP": 0.0565,
+        "maxP": 0.2375,
+        "auc": 0.842,
+        "brier": 0.1032,
+        "brierSkillScore": 0.0419,
+        "atPrimaryThreshold": {
+          "threshold": 0.5,
+          "tp": 0,
+          "fp": 0,
+          "tn": 864,
+          "fn": 121,
+          "tpr": 0,
+          "fpr": 0,
+          "precision": null,
+          "tss": 0
+        },
+        "thresholds": [
+          {
+            "threshold": 0.2,
+            "tp": 0,
+            "fp": 5,
+            "tn": 859,
+            "fn": 121,
+            "tpr": 0,
+            "fpr": 0.0058,
+            "precision": 0,
+            "tss": -0.0058
+          },
+          {
+            "threshold": 0.3,
+            "tp": 0,
+            "fp": 0,
+            "tn": 864,
+            "fn": 121,
+            "tpr": 0,
+            "fpr": 0,
+            "precision": null,
+            "tss": 0
+          },
+          {
+            "threshold": 0.4,
+            "tp": 0,
+            "fp": 0,
+            "tn": 864,
+            "fn": 121,
+            "tpr": 0,
+            "fpr": 0,
+            "precision": null,
+            "tss": 0
+          },
+          {
+            "threshold": 0.5,
+            "tp": 0,
+            "fp": 0,
+            "tn": 864,
+            "fn": 121,
+            "tpr": 0,
+            "fpr": 0,
+            "precision": null,
+            "tss": 0
+          },
+          {
+            "threshold": 0.6,
+            "tp": 0,
+            "fp": 0,
+            "tn": 864,
+            "fn": 121,
+            "tpr": 0,
+            "fpr": 0,
+            "precision": null,
+            "tss": 0
+          }
+        ],
+        "events": {
+          "threshold": 0.5,
+          "evaluableOnsets": 10,
+          "hits": 0,
+          "misses": 10,
+          "hitRate": 0,
+          "onsetsWithoutProbability": 0,
+          "bySource": {
+            "SOLAR1": {
+              "evaluableOnsets": 4,
+              "hits": 0,
+              "misses": 4,
+              "hitRate": 0
+            },
+            "ACE": {
+              "evaluableOnsets": 6,
+              "hits": 0,
+              "misses": 6,
+              "hitRate": 0
+            }
+          }
+        }
+      },
+      "bySource": {
+        "SOLAR1": {
+          "n": 512,
+          "positives": 48,
+          "baseRate": 0.0938,
+          "meanP": 0.0454,
+          "maxP": 0.2375,
+          "auc": 0.826,
+          "brier": 0.0821,
+          "brierSkillScore": 0.0336,
+          "atPrimaryThreshold": {
+            "threshold": 0.5,
+            "tp": 0,
+            "fp": 0,
+            "tn": 464,
+            "fn": 48,
+            "tpr": 0,
+            "fpr": 0,
+            "precision": null,
+            "tss": 0
+          },
+          "thresholds": [
+            {
+              "threshold": 0.2,
+              "tp": 0,
+              "fp": 2,
+              "tn": 462,
+              "fn": 48,
+              "tpr": 0,
+              "fpr": 0.0043,
+              "precision": 0,
+              "tss": -0.0043
+            },
+            {
+              "threshold": 0.3,
+              "tp": 0,
+              "fp": 0,
+              "tn": 464,
+              "fn": 48,
+              "tpr": 0,
+              "fpr": 0,
+              "precision": null,
+              "tss": 0
+            },
+            {
+              "threshold": 0.4,
+              "tp": 0,
+              "fp": 0,
+              "tn": 464,
+              "fn": 48,
+              "tpr": 0,
+              "fpr": 0,
+              "precision": null,
+              "tss": 0
+            },
+            {
+              "threshold": 0.5,
+              "tp": 0,
+              "fp": 0,
+              "tn": 464,
+              "fn": 48,
+              "tpr": 0,
+              "fpr": 0,
+              "precision": null,
+              "tss": 0
+            },
+            {
+              "threshold": 0.6,
+              "tp": 0,
+              "fp": 0,
+              "tn": 464,
+              "fn": 48,
+              "tpr": 0,
+              "fpr": 0,
+              "precision": null,
+              "tss": 0
+            }
+          ]
+        },
+        "ACE": {
+          "n": 473,
+          "positives": 73,
+          "baseRate": 0.1543,
+          "meanP": 0.0686,
+          "maxP": 0.2115,
+          "auc": 0.8443,
+          "brier": 0.1261,
+          "brierSkillScore": 0.0337,
+          "atPrimaryThreshold": {
+            "threshold": 0.5,
+            "tp": 0,
+            "fp": 0,
+            "tn": 400,
+            "fn": 73,
+            "tpr": 0,
+            "fpr": 0,
+            "precision": null,
+            "tss": 0
+          },
+          "thresholds": [
+            {
+              "threshold": 0.2,
+              "tp": 0,
+              "fp": 3,
+              "tn": 397,
+              "fn": 73,
+              "tpr": 0,
+              "fpr": 0.0075,
+              "precision": 0,
+              "tss": -0.0075
+            },
+            {
+              "threshold": 0.3,
+              "tp": 0,
+              "fp": 0,
+              "tn": 400,
+              "fn": 73,
+              "tpr": 0,
+              "fpr": 0,
+              "precision": null,
+              "tss": 0
+            },
+            {
+              "threshold": 0.4,
+              "tp": 0,
+              "fp": 0,
+              "tn": 400,
+              "fn": 73,
+              "tpr": 0,
+              "fpr": 0,
+              "precision": null,
+              "tss": 0
+            },
+            {
+              "threshold": 0.5,
+              "tp": 0,
+              "fp": 0,
+              "tn": 400,
+              "fn": 73,
+              "tpr": 0,
+              "fpr": 0,
+              "precision": null,
+              "tss": 0
+            },
+            {
+              "threshold": 0.6,
+              "tp": 0,
+              "fp": 0,
+              "tn": 400,
+              "fn": 73,
+              "tpr": 0,
+              "fpr": 0,
+              "precision": null,
+              "tss": 0
+            }
+          ]
+        }
+      },
+      "phases": [
+        {
+          "index": 0,
+          "source": "SOLAR1",
+          "label": "SOLAR-1 primär",
+          "start": "2026-10-23T00:00:00.000Z",
+          "endExclusive": "2026-10-24T00:20:00.000Z",
+          "snapshots": 292,
+          "probabilityAvailable": 244,
+          "probabilityAvailableFraction": 0.8356,
+          "recoveryMinutes": null,
+          "evaluatedSnapshots": 244,
+          "skill": {
+            "n": 244,
+            "positives": 48,
+            "baseRate": 0.1967,
+            "meanP": 0.0725,
+            "maxP": 0.2375,
+            "auc": 0.5898,
+            "brier": 0.1718,
+            "brierSkillScore": -0.087,
+            "atPrimaryThreshold": {
+              "threshold": 0.5,
+              "tp": 0,
+              "fp": 0,
+              "tn": 196,
+              "fn": 48,
+              "tpr": 0,
+              "fpr": 0,
+              "precision": null,
+              "tss": 0
+            },
+            "thresholds": [
+              {
+                "threshold": 0.2,
+                "tp": 0,
+                "fp": 2,
+                "tn": 194,
+                "fn": 48,
+                "tpr": 0,
+                "fpr": 0.0102,
+                "precision": 0,
+                "tss": -0.0102
+              },
+              {
+                "threshold": 0.3,
+                "tp": 0,
+                "fp": 0,
+                "tn": 196,
+                "fn": 48,
+                "tpr": 0,
+                "fpr": 0,
+                "precision": null,
+                "tss": 0
+              },
+              {
+                "threshold": 0.4,
+                "tp": 0,
+                "fp": 0,
+                "tn": 196,
+                "fn": 48,
+                "tpr": 0,
+                "fpr": 0,
+                "precision": null,
+                "tss": 0
+              },
+              {
+                "threshold": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "tn": 196,
+                "fn": 48,
+                "tpr": 0,
+                "fpr": 0,
+                "precision": null,
+                "tss": 0
+              },
+              {
+                "threshold": 0.6,
+                "tp": 0,
+                "fp": 0,
+                "tn": 196,
+                "fn": 48,
+                "tpr": 0,
+                "fpr": 0,
+                "precision": null,
+                "tss": 0
+              }
+            ],
+            "events": {
+              "threshold": 0.5,
+              "evaluableOnsets": 4,
+              "hits": 0,
+              "misses": 4,
+              "hitRate": 0,
+              "onsetsWithoutProbability": 0,
+              "bySource": {
+                "SOLAR1": {
+                  "evaluableOnsets": 4,
+                  "hits": 0,
+                  "misses": 4,
+                  "hitRate": 0
+                },
+                "ACE": {
+                  "evaluableOnsets": 0,
+                  "hits": 0,
+                  "misses": 0,
+                  "hitRate": null
+                }
+              }
+            }
+          }
+        },
+        {
+          "index": 1,
+          "source": "ACE",
+          "label": "ACE-Backup",
+          "start": "2026-10-24T00:20:00.000Z",
+          "endExclusive": "2026-10-24T22:00:00.000Z",
+          "snapshots": 260,
+          "probabilityAvailable": 240,
+          "probabilityAvailableFraction": 0.9231,
+          "recoveryMinutes": 100,
+          "evaluatedSnapshots": 240,
+          "skill": {
+            "n": 240,
+            "positives": 48,
+            "baseRate": 0.2,
+            "meanP": 0.0649,
+            "maxP": 0.1504,
+            "auc": 0.8145,
+            "brier": 0.1659,
+            "brierSkillScore": -0.0371,
+            "atPrimaryThreshold": {
+              "threshold": 0.5,
+              "tp": 0,
+              "fp": 0,
+              "tn": 192,
+              "fn": 48,
+              "tpr": 0,
+              "fpr": 0,
+              "precision": null,
+              "tss": 0
+            },
+            "thresholds": [
+              {
+                "threshold": 0.2,
+                "tp": 0,
+                "fp": 0,
+                "tn": 192,
+                "fn": 48,
+                "tpr": 0,
+                "fpr": 0,
+                "precision": null,
+                "tss": 0
+              },
+              {
+                "threshold": 0.3,
+                "tp": 0,
+                "fp": 0,
+                "tn": 192,
+                "fn": 48,
+                "tpr": 0,
+                "fpr": 0,
+                "precision": null,
+                "tss": 0
+              },
+              {
+                "threshold": 0.4,
+                "tp": 0,
+                "fp": 0,
+                "tn": 192,
+                "fn": 48,
+                "tpr": 0,
+                "fpr": 0,
+                "precision": null,
+                "tss": 0
+              },
+              {
+                "threshold": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "tn": 192,
+                "fn": 48,
+                "tpr": 0,
+                "fpr": 0,
+                "precision": null,
+                "tss": 0
+              },
+              {
+                "threshold": 0.6,
+                "tp": 0,
+                "fp": 0,
+                "tn": 192,
+                "fn": 48,
+                "tpr": 0,
+                "fpr": 0,
+                "precision": null,
+                "tss": 0
+              }
+            ],
+            "events": {
+              "threshold": 0.5,
+              "evaluableOnsets": 4,
+              "hits": 0,
+              "misses": 4,
+              "hitRate": 0,
+              "onsetsWithoutProbability": 0,
+              "bySource": {
+                "SOLAR1": {
+                  "evaluableOnsets": 0,
+                  "hits": 0,
+                  "misses": 0,
+                  "hitRate": null
+                },
+                "ACE": {
+                  "evaluableOnsets": 4,
+                  "hits": 0,
+                  "misses": 4,
+                  "hitRate": 0
+                }
+              }
+            }
+          }
+        },
+        {
+          "index": 2,
+          "source": "SOLAR1",
+          "label": "SOLAR-1 primär",
+          "start": "2026-10-24T22:00:00.000Z",
+          "endExclusive": "2026-10-26T00:20:00.000Z",
+          "snapshots": 316,
+          "probabilityAvailable": 268,
+          "probabilityAvailableFraction": 0.8481,
+          "recoveryMinutes": 240,
+          "evaluatedSnapshots": 268,
+          "skill": {
+            "n": 268,
+            "positives": 0,
+            "baseRate": 0,
+            "meanP": 0.0207,
+            "maxP": 0.0467,
+            "auc": null,
+            "brier": 0.0005,
+            "brierSkillScore": null,
+            "atPrimaryThreshold": {
+              "threshold": 0.5,
+              "tp": 0,
+              "fp": 0,
+              "tn": 268,
+              "fn": 0,
+              "tpr": null,
+              "fpr": 0,
+              "precision": null,
+              "tss": null
+            },
+            "thresholds": [
+              {
+                "threshold": 0.2,
+                "tp": 0,
+                "fp": 0,
+                "tn": 268,
+                "fn": 0,
+                "tpr": null,
+                "fpr": 0,
+                "precision": null,
+                "tss": null
+              },
+              {
+                "threshold": 0.3,
+                "tp": 0,
+                "fp": 0,
+                "tn": 268,
+                "fn": 0,
+                "tpr": null,
+                "fpr": 0,
+                "precision": null,
+                "tss": null
+              },
+              {
+                "threshold": 0.4,
+                "tp": 0,
+                "fp": 0,
+                "tn": 268,
+                "fn": 0,
+                "tpr": null,
+                "fpr": 0,
+                "precision": null,
+                "tss": null
+              },
+              {
+                "threshold": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "tn": 268,
+                "fn": 0,
+                "tpr": null,
+                "fpr": 0,
+                "precision": null,
+                "tss": null
+              },
+              {
+                "threshold": 0.6,
+                "tp": 0,
+                "fp": 0,
+                "tn": 268,
+                "fn": 0,
+                "tpr": null,
+                "fpr": 0,
+                "precision": null,
+                "tss": null
+              }
+            ],
+            "events": {
+              "threshold": 0.5,
+              "evaluableOnsets": 0,
+              "hits": 0,
+              "misses": 0,
+              "hitRate": null,
+              "onsetsWithoutProbability": 0,
+              "bySource": {
+                "SOLAR1": {
+                  "evaluableOnsets": 0,
+                  "hits": 0,
+                  "misses": 0,
+                  "hitRate": null
+                },
+                "ACE": {
+                  "evaluableOnsets": 0,
+                  "hits": 0,
+                  "misses": 0,
+                  "hitRate": null
+                }
+              }
+            }
+          }
+        },
+        {
+          "index": 3,
+          "source": "ACE",
+          "label": "ACE-Backup",
+          "start": "2026-10-26T00:20:00.000Z",
+          "endExclusive": "2026-10-27T00:00:00.000Z",
+          "snapshots": 284,
+          "probabilityAvailable": 263,
+          "probabilityAvailableFraction": 0.9261,
+          "recoveryMinutes": 105,
+          "evaluatedSnapshots": 233,
+          "skill": {
+            "n": 233,
+            "positives": 25,
+            "baseRate": 0.1073,
+            "meanP": 0.0724,
+            "maxP": 0.2115,
+            "auc": 0.9063,
+            "brier": 0.0851,
+            "brierSkillScore": 0.1115,
+            "atPrimaryThreshold": {
+              "threshold": 0.5,
+              "tp": 0,
+              "fp": 0,
+              "tn": 208,
+              "fn": 25,
+              "tpr": 0,
+              "fpr": 0,
+              "precision": null,
+              "tss": 0
+            },
+            "thresholds": [
+              {
+                "threshold": 0.2,
+                "tp": 0,
+                "fp": 3,
+                "tn": 205,
+                "fn": 25,
+                "tpr": 0,
+                "fpr": 0.0144,
+                "precision": 0,
+                "tss": -0.0144
+              },
+              {
+                "threshold": 0.3,
+                "tp": 0,
+                "fp": 0,
+                "tn": 208,
+                "fn": 25,
+                "tpr": 0,
+                "fpr": 0,
+                "precision": null,
+                "tss": 0
+              },
+              {
+                "threshold": 0.4,
+                "tp": 0,
+                "fp": 0,
+                "tn": 208,
+                "fn": 25,
+                "tpr": 0,
+                "fpr": 0,
+                "precision": null,
+                "tss": 0
+              },
+              {
+                "threshold": 0.5,
+                "tp": 0,
+                "fp": 0,
+                "tn": 208,
+                "fn": 25,
+                "tpr": 0,
+                "fpr": 0,
+                "precision": null,
+                "tss": 0
+              },
+              {
+                "threshold": 0.6,
+                "tp": 0,
+                "fp": 0,
+                "tn": 208,
+                "fn": 25,
+                "tpr": 0,
+                "fpr": 0,
+                "precision": null,
+                "tss": 0
+              }
+            ],
+            "events": {
+              "threshold": 0.5,
+              "evaluableOnsets": 2,
+              "hits": 0,
+              "misses": 2,
+              "hitRate": 0,
+              "onsetsWithoutProbability": 0,
+              "bySource": {
+                "SOLAR1": {
+                  "evaluableOnsets": 0,
+                  "hits": 0,
+                  "misses": 0,
+                  "hitRate": null
+                },
+                "ACE": {
+                  "evaluableOnsets": 2,
+                  "hits": 0,
+                  "misses": 2,
+                  "hitRate": 0
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "parity": {
+    "kind": "synthetische vollständige Einzelquelle (SOLAR1, 49 h im 5-Minuten-Raster, vor dem Testfenster)",
+    "seriesLengthNew": 85,
+    "seriesLengthLegacy": 85,
+    "displayBinsCount": 85,
+    "displayBinMaxAbsDiff": 0,
+    "probabilityAvailableBoth": true,
+    "featureMaxAbsDiff": 0,
+    "probabilityMaxAbsDiff": 0,
+    "windmiAlMaxAbsDiffNt": 0,
+    "ovalUsedAlMaxAbsDiffNt": 0,
+    "ovalEarthTimeEqual": true,
+    "currentEqual": true,
+    "legacyWarnings": [],
+    "newWarnings": []
+  },
+  "limitations": [
+    "Die echte Quellenwechsel-Auswertung umfasst 4 Tage (23.–26.10.2026) mit 10 AL-Onsets; die Stichprobe ist klein, und der 25.10.2026 ist ruhig (keine Onsets).",
+    "SOLAR-1 ist ein Forschungssatellit; verwendet werden Archivdaten von NCEI (MAG L3, SWiPS L2). Abdeckung und Betriebszustand im Echtbetrieb können abweichen.",
+    "AL ist ein vorläufiger 1-min-Index (WDC Kyoto min_ae); Onsets nach Newell & Gjerloev (2011) mit 30 min Sperrzeit. Die Skill-Zahlen sind Momentaufnahmen auf dieser kurzen Stichprobe.",
+    "Das synthetische ACE-Übergabeszenario (4 Fälle) und der Legacy-Paritätstest bleiben als Mechanikprüfung bestehen; der Prognose-Skill wird nur im echten Zwei-Quellen-Szenario gemessen.",
+    "Die Referenz ist die saubere Einzelquelle mit demselben Algorithmus (keine Fremdquelle, keine Störzeilen); im echten Szenario werden DSCOVR-, IMAP-, unbekannte und inaktive Störzeilen mit Extremwerten zugesetzt und verworfen.",
+    "Das Testfenster 2026-11-01 bis 2027-10-31 wurde nicht geladen und nicht ausgewertet; das Modell 3.0.0 (Gewichte, Features, Schwellen) blieb unverändert."
+  ]
+}

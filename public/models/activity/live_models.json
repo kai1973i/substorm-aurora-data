@@ -1,0 +1,524 @@
+{
+  "schema": "activity_horizon_live_models_v2",
+  "experimental": true,
+  "phase": "activity_horizon_experimental_live_models",
+  "model_family": "LightGBM",
+  "model_names": [
+    "tweedie15",
+    "quantile75_full"
+  ],
+  "horizons_minutes": [
+    30,
+    60
+  ],
+  "target": "al_abs_5m at t+H = max(0, -mean(AL over [t+H, t+H+5 min)))",
+  "target_grid": "UTC 5-minute bins",
+  "feature_contract": "99 causal v2 features in the same order as substorm-onset v5",
+  "feature_columns": [
+    "bt_mean_120",
+    "bt_std_120",
+    "bt_min_120",
+    "bt_max_120",
+    "bt_last",
+    "bx_gsm_mean_120",
+    "bx_gsm_std_120",
+    "bx_gsm_min_120",
+    "bx_gsm_max_120",
+    "bx_gsm_last",
+    "by_gsm_mean_120",
+    "by_gsm_std_120",
+    "by_gsm_min_120",
+    "by_gsm_max_120",
+    "by_gsm_last",
+    "bz_gsm_mean_120",
+    "bz_gsm_std_120",
+    "bz_gsm_min_120",
+    "bz_gsm_max_120",
+    "bz_gsm_last",
+    "vx_mean_120",
+    "vx_std_120",
+    "vx_min_120",
+    "vx_max_120",
+    "vx_last",
+    "density_mean_120",
+    "density_std_120",
+    "density_min_120",
+    "density_max_120",
+    "density_last",
+    "temperature_mean_120",
+    "temperature_std_120",
+    "temperature_min_120",
+    "temperature_max_120",
+    "temperature_last",
+    "pressure_mean_120",
+    "pressure_std_120",
+    "pressure_min_120",
+    "pressure_max_120",
+    "pressure_last",
+    "newell_int_30",
+    "newell_int_60",
+    "newell_int_120",
+    "epsilon_int_30",
+    "epsilon_int_60",
+    "epsilon_int_120",
+    "vbs_int_30",
+    "vbs_int_60",
+    "vbs_int_120",
+    "newell_cov_30",
+    "newell_cov_60",
+    "newell_cov_120",
+    "vbs_cov_30",
+    "vbs_cov_60",
+    "vbs_cov_120",
+    "imf_valid_frac_120",
+    "plasma_valid_frac_120",
+    "imf_filled_frac_120",
+    "plasma_filled_frac_120",
+    "dipole_tilt_deg",
+    "ut_sin",
+    "ut_cos",
+    "season_sin",
+    "season_cos",
+    "newell_max_30",
+    "newell_ewma_30",
+    "newell_max_60",
+    "newell_int_5",
+    "pressure_mean_360",
+    "speed_mean_60",
+    "bz_south_frac_120",
+    "vbs_int_5",
+    "speed_mean_360",
+    "newell_int_15",
+    "vbs_max_60",
+    "vbs_ewma_30",
+    "vbs_max_30",
+    "speed_mean_180",
+    "speed_mean_15",
+    "bz_gsm_mean_180",
+    "newell_int_360",
+    "bz_south_max_run_60",
+    "vbs_int_360",
+    "pressure_mean_15",
+    "bz_south_max_run_120",
+    "bz_gsm_ewma_60",
+    "pressure_mean_60",
+    "bz_gsm_mean_60",
+    "clock_sin_mean_30",
+    "vbs_int_15",
+    "clock_sin_mean_60",
+    "bz_gsm_mean_5",
+    "bz_gsm_min_360",
+    "bz_gsm_min_180",
+    "bt_mean_360",
+    "bz_gsm_mean_360",
+    "bz_gsm_min_5",
+    "clock_sin_last",
+    "clock_cos_last"
+  ],
+  "n_features": 99,
+  "training": {
+    "target_source": "OMNI 1-minute AL (WDC Kyoto); target, validation and evaluation only from AL/AE",
+    "excluded_inputs": [
+      "OVATION",
+      "Kp",
+      "SuperMAG"
+    ],
+    "rounds_limit": 300,
+    "early_stopping_rounds": 20,
+    "early_stopping": "validation 2025",
+    "train_period_utc": [
+      "1995-01-01T06:00:00Z",
+      "2024-12-31T20:55:00Z"
+    ],
+    "test_locked": true,
+    "test_rows_loaded": 0
+  },
+  "test_window": {
+    "start": "2026-11-01T00:00:00Z",
+    "end_exclusive": "2027-11-01T00:00:00Z",
+    "status": "locked",
+    "evaluated": false
+  },
+  "evaluation": {
+    "top_decile_threshold_train_p90_nt": 299.8,
+    "top_1pct_threshold_train_p99_nt": 686.6,
+    "validation_2025": {
+      "rows": 87516,
+      "period_utc": [
+        "2025-01-01T00:00:00Z",
+        "2025-10-31T20:55:00Z"
+      ]
+    },
+    "calibration_window": {
+      "rows": 105084,
+      "period_utc": [
+        "2025-11-01T00:00:00Z",
+        "2026-10-31T20:55:00Z"
+      ],
+      "note": "2025-11-01 bis 2026-10-31 20:55 UTC. Im Quellprojekt auch für den Fit der H=60-Tail-Abbildung genutzt (obere Hinge-Abbildung ab 200 nT, β = 0,78256757, Ziel Top-Dezil-Bias −8 %); die Abbildung wird für H=60-Mittel ausgeliefert. Die Kennzahlen für H=60-Mittel sind mit dieser Abbildung berechnet; H=30 und das obere Quartil bleiben ohne Tail-Abbildung."
+    },
+    "models": {
+      "tweedie15": {
+        "30": {
+          "validation_2025": {
+            "n": 87516,
+            "obs_mean_nt": 159.9317,
+            "bias_nt": 4.073,
+            "bias_fraction": 0.0255,
+            "mae_nt": 68.765,
+            "rmse_nt": 108.1531,
+            "pearson_r": 0.7827,
+            "top_decile_bias_nt": -91.2406,
+            "top_decile_bias_fraction": -0.1954,
+            "top_decile_mae_nt": 143.1374,
+            "top_decile_rmse_nt": 189.2942
+          },
+          "calibration_window": {
+            "n": 105084,
+            "obs_mean_nt": 138.4741,
+            "bias_nt": 0.4898,
+            "bias_fraction": 0.0035,
+            "mae_nt": 61.7343,
+            "rmse_nt": 108.2915,
+            "pearson_r": 0.7876,
+            "top_decile_bias_nt": -117.0365,
+            "top_decile_bias_fraction": -0.2427,
+            "top_decile_mae_nt": 161.3281,
+            "top_decile_rmse_nt": 232.4178
+          }
+        },
+        "60": {
+          "validation_2025": {
+            "n": 87516,
+            "obs_mean_nt": 159.9251,
+            "bias_nt": 36.2112,
+            "bias_fraction": 0.2264,
+            "mae_nt": 92.1501,
+            "rmse_nt": 147.7165,
+            "pearson_r": 0.7215,
+            "top_decile_bias_nt": -6.9179,
+            "top_decile_bias_fraction": -0.0148,
+            "top_decile_mae_nt": 179.5773,
+            "top_decile_rmse_nt": 232.6059
+          },
+          "calibration_window": {
+            "n": 105084,
+            "obs_mean_nt": 138.4697,
+            "bias_nt": 23.4436,
+            "bias_fraction": 0.1693,
+            "mae_nt": 78.4397,
+            "rmse_nt": 136.0511,
+            "pearson_r": 0.7334,
+            "top_decile_bias_nt": -38.5704,
+            "top_decile_bias_fraction": -0.08,
+            "top_decile_mae_nt": 192.6131,
+            "top_decile_rmse_nt": 266.1232
+          }
+        }
+      },
+      "quantile75_full": {
+        "30": {
+          "validation_2025": {
+            "n": 87516,
+            "obs_mean_nt": 159.9317,
+            "bias_nt": 48.1076,
+            "bias_fraction": 0.3008,
+            "mae_nt": 85.2093,
+            "rmse_nt": 127.6674,
+            "pearson_r": 0.7805,
+            "top_decile_bias_nt": -3.6239,
+            "top_decile_bias_fraction": -0.0078,
+            "top_decile_mae_nt": 133.5389,
+            "top_decile_rmse_nt": 179.0579
+          },
+          "calibration_window": {
+            "n": 105084,
+            "obs_mean_nt": 138.4741,
+            "bias_nt": 38.7273,
+            "bias_fraction": 0.2797,
+            "mae_nt": 75.8952,
+            "rmse_nt": 121.5484,
+            "pearson_r": 0.7839,
+            "top_decile_bias_nt": -29.1413,
+            "top_decile_bias_fraction": -0.0604,
+            "top_decile_mae_nt": 146.5616,
+            "top_decile_rmse_nt": 216.0263
+          }
+        },
+        "60": {
+          "validation_2025": {
+            "n": 87516,
+            "obs_mean_nt": 159.9251,
+            "bias_nt": 53.2847,
+            "bias_fraction": 0.3332,
+            "mae_nt": 95.8978,
+            "rmse_nt": 138.7852,
+            "pearson_r": 0.7262,
+            "top_decile_bias_nt": -31.6377,
+            "top_decile_bias_fraction": -0.0678,
+            "top_decile_mae_nt": 137.9298,
+            "top_decile_rmse_nt": 183.7177
+          },
+          "calibration_window": {
+            "n": 105084,
+            "obs_mean_nt": 138.4697,
+            "bias_nt": 41.7779,
+            "bias_fraction": 0.3017,
+            "mae_nt": 83.9927,
+            "rmse_nt": 130.9898,
+            "pearson_r": 0.7372,
+            "top_decile_bias_nt": -57.5683,
+            "top_decile_bias_fraction": -0.1194,
+            "top_decile_mae_nt": 152.5111,
+            "top_decile_rmse_nt": 225.6088
+          }
+        }
+      }
+    },
+    "live_domain": {
+      "status": "checked",
+      "verdict": "passed_with_limitations",
+      "source": "archived SWPC ACE 1-minute magnetic field and plasma (NASA CCMC archive)",
+      "period_utc": [
+        "2025-01-01T00:00:00Z",
+        "2026-10-31T20:55:00Z"
+      ],
+      "rows_evaluated": 192578,
+      "coverage_gate_pass_fraction": 0.999886,
+      "feature_corr_median": 0.8834,
+      "raw_coverage_120_mean": 0.7641,
+      "models": {
+        "h30_tweedie15": {
+          "live": {
+            "n": 192578,
+            "obs_mean_nt": 148.1643,
+            "pred_mean_nt": 137.2162,
+            "bias_nt": -10.9481,
+            "bias_fraction": -0.0739,
+            "mae_nt": 64.4329,
+            "rmse_nt": 109.7581,
+            "pearson_r": 0.7788,
+            "top_decile_bias_nt": -128.448,
+            "top_decile_bias_fraction": -0.2709,
+            "top_decile_mae_nt": 165.8878,
+            "top_decile_rmse_nt": 225.4349
+          },
+          "omni": {
+            "n": 192578,
+            "obs_mean_nt": 148.1643,
+            "pred_mean_nt": 150.2733,
+            "bias_nt": 2.109,
+            "bias_fraction": 0.0142,
+            "mae_nt": 64.9144,
+            "rmse_nt": 108.207,
+            "pearson_r": 0.7854,
+            "top_decile_bias_nt": -104.0585,
+            "top_decile_bias_fraction": -0.2194,
+            "top_decile_mae_nt": 152.0485,
+            "top_decile_rmse_nt": 211.5787
+          }
+        },
+        "h30_quantile75_full": {
+          "live": {
+            "n": 192578,
+            "obs_mean_nt": 148.1643,
+            "pred_mean_nt": 178.233,
+            "bias_nt": 30.0687,
+            "bias_fraction": 0.2029,
+            "mae_nt": 75.1425,
+            "rmse_nt": 119.3483,
+            "pearson_r": 0.779,
+            "top_decile_bias_nt": -36.6365,
+            "top_decile_bias_fraction": -0.0773,
+            "top_decile_mae_nt": 143.5653,
+            "top_decile_rmse_nt": 201.5698
+          },
+          "omni": {
+            "n": 192578,
+            "obs_mean_nt": 148.1643,
+            "pred_mean_nt": 191.1335,
+            "bias_nt": 42.9692,
+            "bias_fraction": 0.29,
+            "mae_nt": 80.1062,
+            "rmse_nt": 124.3301,
+            "pearson_r": 0.7825,
+            "top_decile_bias_nt": -16.3451,
+            "top_decile_bias_fraction": -0.0345,
+            "top_decile_mae_nt": 139.8457,
+            "top_decile_rmse_nt": 197.9905
+          }
+        },
+        "h60_tweedie15": {
+          "live": {
+            "n": 192578,
+            "obs_mean_nt": 148.1742,
+            "pred_mean_nt": 138.8782,
+            "bias_nt": -9.296,
+            "bias_fraction": -0.0627,
+            "mae_nt": 72.5452,
+            "rmse_nt": 120.8787,
+            "pearson_r": 0.7225,
+            "top_decile_bias_nt": -153.99,
+            "top_decile_bias_fraction": -0.3247,
+            "top_decile_mae_nt": 184.498,
+            "top_decile_rmse_nt": 247.1143
+          },
+          "omni": {
+            "n": 192578,
+            "obs_mean_nt": 148.1742,
+            "pred_mean_nt": 149.3489,
+            "bias_nt": 1.1748,
+            "bias_fraction": 0.0079,
+            "mae_nt": 72.3463,
+            "rmse_nt": 117.7998,
+            "pearson_r": 0.7373,
+            "top_decile_bias_nt": -137.4368,
+            "top_decile_bias_fraction": -0.2898,
+            "top_decile_mae_nt": 170.5226,
+            "top_decile_rmse_nt": 232.6158
+          }
+        },
+        "h60_tweedie15_tail_hinge_200": {
+          "live": {
+            "n": 192578,
+            "obs_mean_nt": 148.1742,
+            "pred_mean_nt": 163.9008,
+            "bias_nt": 15.7267,
+            "bias_fraction": 0.1061,
+            "mae_nt": 82.7959,
+            "rmse_nt": 141.1387,
+            "pearson_r": 0.7098,
+            "top_decile_bias_nt": -48.6508,
+            "top_decile_bias_fraction": -0.1026,
+            "top_decile_mae_nt": 196.4483,
+            "top_decile_rmse_nt": 261.1148
+          },
+          "omni": {
+            "n": 192578,
+            "obs_mean_nt": 148.1742,
+            "pred_mean_nt": 177.3675,
+            "bias_nt": 29.1934,
+            "bias_fraction": 0.197,
+            "mae_nt": 84.6242,
+            "rmse_nt": 141.3669,
+            "pearson_r": 0.7282,
+            "top_decile_bias_nt": -22.8536,
+            "top_decile_bias_fraction": -0.0482,
+            "top_decile_mae_nt": 185.7637,
+            "top_decile_rmse_nt": 249.3214
+          }
+        },
+        "h60_quantile75_full": {
+          "live": {
+            "n": 192578,
+            "obs_mean_nt": 148.1742,
+            "pred_mean_nt": 183.8225,
+            "bias_nt": 35.6483,
+            "bias_fraction": 0.2406,
+            "mae_nt": 86.0155,
+            "rmse_nt": 132.5677,
+            "pearson_r": 0.7216,
+            "top_decile_bias_nt": -60.9922,
+            "top_decile_bias_fraction": -0.1286,
+            "top_decile_mae_nt": 152.9696,
+            "top_decile_rmse_nt": 214.9166
+          },
+          "omni": {
+            "n": 192578,
+            "obs_mean_nt": 148.1742,
+            "pred_mean_nt": 195.1577,
+            "bias_nt": 46.9835,
+            "bias_fraction": 0.3171,
+            "mae_nt": 89.3842,
+            "rmse_nt": 134.5613,
+            "pearson_r": 0.7327,
+            "top_decile_bias_nt": -44.6024,
+            "top_decile_bias_fraction": -0.094,
+            "top_decile_mae_nt": 145.0202,
+            "top_decile_rmse_nt": 205.3091
+          }
+        }
+      }
+    }
+  },
+  "models": {
+    "tweedie15": {
+      "label": "Mittel",
+      "objective": "tweedie",
+      "tweedie_variance_power": 1.5,
+      "transform": "exp_clip0",
+      "description": "Mittelwertschätzung. LightGBM-Rohwert (Margin) wird per exp in nT umgerechnet und bei 0 begrenzt. Für H=60 folgt danach die monotone obere Hinge-Tail-Abbildung p + β·max(0, p − 200 nT); H=30 bleibt ohne Tail-Abbildung.",
+      "horizons": {
+        "30": {
+          "model_file": "lightgbm_h30_tweedie15.txt",
+          "best_iteration": 296
+        },
+        "60": {
+          "model_file": "lightgbm_h60_tweedie15.txt",
+          "best_iteration": 298
+        }
+      }
+    },
+    "quantile75_full": {
+      "label": "oberes Quartil",
+      "objective": "quantile",
+      "quantile_alpha": 0.75,
+      "transform": "clip0",
+      "description": "75-%-Quantil (α = 0,75) als direkte nT-Prognose, bei 0 begrenzt. Kein fester Grenzwert.",
+      "horizons": {
+        "30": {
+          "model_file": "lightgbm_h30_quantile75_full.txt",
+          "best_iteration": 300
+        },
+        "60": {
+          "model_file": "lightgbm_h60_quantile75_full.txt",
+          "best_iteration": 300
+        }
+      }
+    }
+  },
+  "files": [
+    {
+      "path": "lightgbm_h30_tweedie15.txt",
+      "bytes": 2186972,
+      "sha256": "c69dea1b8a3bba659bd650a2c701a28710323b8cfdf041c65f5d6279f1685eac",
+      "horizon_minutes": 30,
+      "model_name": "tweedie15"
+    },
+    {
+      "path": "lightgbm_h60_tweedie15.txt",
+      "bytes": 2197122,
+      "sha256": "8db872662e7448541f5acede75651cc2317700e8a0f5ee60f8a4a78bd1929cbb",
+      "horizon_minutes": 60,
+      "model_name": "tweedie15"
+    },
+    {
+      "path": "lightgbm_h30_quantile75_full.txt",
+      "bytes": 1877612,
+      "sha256": "dc12bd9e0d9fc5b8444acb63b96f05e2718e1445af96ff2b4a5a274c6190ef94",
+      "horizon_minutes": 30,
+      "model_name": "quantile75_full"
+    },
+    {
+      "path": "lightgbm_h60_quantile75_full.txt",
+      "bytes": 1871651,
+      "sha256": "c23583e07e97cc524721dd53e7af104cc4d8f3d2dd8889d696c001ef9c1c261f",
+      "horizon_minutes": 60,
+      "model_name": "quantile75_full"
+    }
+  ],
+  "tail_map": {
+    "horizon_minutes": 60,
+    "model_name": "tweedie15",
+    "formula": "p_cal = p_tweedie15 + beta * max(0, p_tweedie15 - threshold_nt)",
+    "threshold_nt": 200.0,
+    "beta": 0.78256757,
+    "target_top_decile_bias_fraction": -0.08,
+    "calibration_period_utc": [
+      "2025-11-01T00:00:00Z",
+      "2026-10-31T20:55:00Z"
+    ],
+    "monotone": true,
+    "zero_clipped_rows": 0
+  }
+}

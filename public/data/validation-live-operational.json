@@ -1,0 +1,19 @@
+{
+  "generatedAt": "2026-12-28T12:01:22.194Z",
+  "status": "test_locked",
+  "description": "Das Live-Protokoll enthält nur Ausgaben oder Zielfenster im gesperrten Testfenster 2026-11-01 bis 2027-10-31. Es wurden keine OMNI-Daten geladen oder ausgewertet.",
+  "model": {
+    "version": "3.0.0",
+    "training": {
+      "period": "2001-01-01 to 2019-12-31 (OMNI 5-min 2001-2018, ACE 5-min 2019; onsets from 1-min AL)",
+      "samples": 1997503,
+      "baseRate": 0.1324
+    }
+  },
+  "log": {
+    "used": 0
+  },
+  "summary": null,
+  "thresholdSweep": [],
+  "byMonth": []
+}

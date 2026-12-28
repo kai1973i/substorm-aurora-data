@@ -1,0 +1,84 @@
+{
+  "version": "3.0.0",
+  "type": "logistic_regression",
+  "target": "substorm onset within 60 min",
+  "onsetDefinition": "Newell & Gjerloev (2011) criteria applied to 1-min AL (WDC Kyoto via OMNI)",
+  "features": [
+    "newell_30",
+    "newell_60",
+    "newell_120",
+    "newell_240",
+    "bz_south_60",
+    "bz_south_180",
+    "v_60",
+    "logn_60",
+    "newell_trend",
+    "bt_60"
+  ],
+  "standardization": {
+    "mean": [
+      1805.6,
+      1805.61,
+      1805.65,
+      1805.68,
+      1.15703,
+      1.15701,
+      4.30503,
+      0.663544,
+      -0.059612,
+      4.16479
+    ],
+    "std": [
+      3211.69,
+      3059.24,
+      2890.17,
+      2702.74,
+      1.81136,
+      1.62915,
+      1.03324,
+      0.300134,
+      2110.95,
+      2.8009
+    ]
+  },
+  "weights": [
+    0.227383,
+    -0.0828323,
+    -0.113264,
+    0.158182,
+    0.791598,
+    -0.0844857,
+    0.942199,
+    0.330443,
+    0.0835295,
+    -0.0131801
+  ],
+  "bias": -2.34474,
+  "training": {
+    "period": "2001-01-01 to 2019-12-31 (OMNI 5-min 2001-2018, ACE 5-min 2019; onsets from 1-min AL)",
+    "samples": 1997503,
+    "baseRate": 0.1324
+  },
+  "validation": {
+    "period": "2022-01-01 to 2024-12-31 (chronological hold-out)",
+    "n": 315420,
+    "baseRate": 0.137,
+    "auc": 0.8015,
+    "brier": 0.0998,
+    "tss": 0.1536,
+    "tpr": 0.1716,
+    "fpr": 0.018,
+    "threshold": 0.5
+  },
+  "trainMetrics": {
+    "n": 1997503,
+    "baseRate": 0.1324,
+    "auc": 0.8458,
+    "brier": 0.0905,
+    "tss": 0.192,
+    "tpr": 0.2134,
+    "fpr": 0.0214,
+    "threshold": 0.5
+  },
+  "dataSource": "2001-2018: NASA CDAWeb HAPI OMNI_HRO_5MIN/1MIN; 2019-2024: ACE 1-min real-time (NOAA SWPC archive via NASA Solarsoft, shifted to Earth) and WDC Kyoto min_ae; SuperMAG onset lists 2001-2024"
+}
