@@ -1,8 +1,8 @@
 {
   "schema": "aurora-data-release/1",
-  "dataRelease": "data-2026.12.29",
-  "dataCommit": "92fcc428301c589e59bf517ce7d02b7d72f1e18d",
-  "createdAt": "2026-12-28T18:13:55.806Z",
+  "dataRelease": "data-2026.12.30",
+  "dataCommit": "99c75eacf20145efd6f33f3ba018775ef142693c",
+  "createdAt": "2026-12-28T18:30:55.752Z",
   "core": [
     {
       "pwaPath": "src/lib/auroral-oval.ts",
@@ -61,8 +61,8 @@
     {
       "pwaPath": "src/lib/substorm-activity-archive.ts",
       "dataPath": "src/lib/substorm-activity-archive.ts",
-      "bytes": 12956,
-      "sha256": "6cb1eff89a5f2c4493e46fb6862e08447d6e18a1ae083dd8c100cfd1ac4ce3b6"
+      "bytes": 13782,
+      "sha256": "82b3a25602a5f08ff10288837c3f39c7e840980224bc90502a11a940ecc1de81"
     },
     {
       "pwaPath": "src/lib/substorm-activity-models.ts",
@@ -91,8 +91,8 @@
     {
       "pwaPath": "src/lib/substorm-onset-archive.ts",
       "dataPath": "src/lib/substorm-onset-archive.ts",
-      "bytes": 12015,
-      "sha256": "4d6ae3c309579252932599ec1d76096cbf552a43cf1e651c7fc25c2663c29394"
+      "bytes": 12820,
+      "sha256": "4fae04cbfe0658fa44b5adfe3a95460ed2d45e212011c41c4b247e437c850f10"
     },
     {
       "pwaPath": "src/lib/substorm-onset-features.ts",
