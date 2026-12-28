@@ -4,7 +4,9 @@ Daten, Modelle, Trainings-, Validierungs- und Betriebsskripte für die Substurm-
 Dieses Repository ist die Quelle für die Datenstände der PWA
 [kai1973i/substorm-aurora-app](https://github.com/kai1973i/substorm-aurora-app).
 
-- **Quell-Repository (unverändert):** [kai1973i/substorm-aurora-forecast](https://github.com/kai1973i/substorm-aurora-forecast), Stand `79940df`
+- **PWA-URL:** https://kai1973i.github.io/substorm-aurora-app/
+- **Neue URL und 32-Tage-Beobachtung:** [Issue #2](https://github.com/kai1973i/substorm-aurora-app/issues/2)
+- **Quell-Repository (seit 2026-12-28 archiviert, Inhalt unverändert):** [kai1973i/substorm-aurora-forecast](https://github.com/kai1973i/substorm-aurora-forecast), Stand `79940df`
 - **Gemeinsames Projekt:** [Substurm-Aurora: Daten-Repo und PWA-Repo](https://github.com/users/kai1973i/projects/9)
 - **Rolle:** Quelle für den gemeinsamen Kern, Modelle, Daten, Log-Archive und Prüfberichte. Kein Pages-Deploy und kein Schreibzugriff auf die PWA.
 
@@ -109,7 +111,7 @@ Rohdaten und Caches liegen nur in temporären Verzeichnissen (Standard `/tmp`), 
 
 ## Regeln
 
-- Das Quell-Repository `kai1973i/substorm-aurora-forecast` bleibt unberührt. Log-Branches werden von dort nur gelesen.
+- Das Quell-Repository `kai1973i/substorm-aurora-forecast` ist archiviert und wird nicht mehr geändert. Die Log-Branches wurden vor der Archivierung kopiert und werden hier fortgeführt.
 - Das Testfenster `2026-11-01T00:00:00Z..2027-10-31T23:00:00Z` ist gesperrt. Abrufende Skripte, die dynamische Zeiträume oder Jahre verarbeiten, prüfen die Sperre vor dem ersten Abruf. Trainings- und Vergleichsskripte nutzen feste Jahre vor dem Testfenster.
 - Öffentliche JSON-Dateien enthalten keine lokalen Pfade und keine Rohlabels im Sinne von Rohdateien (`omni_min*.asc`).
 - Keine Secrets in Dateien, Befehlen oder Antworten.
