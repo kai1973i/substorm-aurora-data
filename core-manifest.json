@@ -1,0 +1,125 @@
+{
+  "schema": "aurora-core-manifest/1",
+  "files": [
+    {
+      "pwaPath": "src/lib/auroral-oval.ts",
+      "dataPath": "src/lib/auroral-oval.ts",
+      "bytes": 5112,
+      "sha256": "c606597340a5f499df0fc7749e039cd0d162658dd162476ecee9e16bb9bdffea"
+    },
+    {
+      "pwaPath": "src/lib/ground-substorm.ts",
+      "dataPath": "src/lib/ground-substorm.ts",
+      "bytes": 11728,
+      "sha256": "d1b4d1601e5753982460ae4727d90c7a823a8b289f41401062ba5afbaf540929"
+    },
+    {
+      "pwaPath": "src/lib/holdout-guard.ts",
+      "dataPath": "src/lib/holdout-guard.ts",
+      "bytes": 2402,
+      "sha256": "b13a27ca76f3c790a55989a5f6f54878604b1753c922218607b991f13592c0ae"
+    },
+    {
+      "pwaPath": "src/lib/live-source.ts",
+      "dataPath": "src/lib/live-source.ts",
+      "bytes": 24057,
+      "sha256": "a398e15af1a8bc6496158c3b1620161aeb5c592c863a21611f3acd17c8d54878"
+    },
+    {
+      "pwaPath": "src/lib/live.ts",
+      "dataPath": "src/lib/live.ts",
+      "bytes": 2716,
+      "sha256": "ea21bdcb6123527c4649aaa7be425d4f8454bb1353072723a3c8dac43236d9c6"
+    },
+    {
+      "pwaPath": "src/lib/probabilistic-model-sml.json",
+      "dataPath": "src/lib/probabilistic-model-sml.json",
+      "bytes": 1130,
+      "sha256": "d5bdbc78fdbf2f3ae72b2a74c011066d1bfa197ab7543149cfd878d63200403d"
+    },
+    {
+      "pwaPath": "src/lib/probabilistic-model.json",
+      "dataPath": "src/lib/probabilistic-model.json",
+      "bytes": 1755,
+      "sha256": "fae0d0c6fe155113069134250d1e08623368dca37d2ff0c5ba0a02a48145438f"
+    },
+    {
+      "pwaPath": "src/lib/probabilistic.ts",
+      "dataPath": "src/lib/probabilistic.ts",
+      "bytes": 6913,
+      "sha256": "ebbb3f2b91cfa2833624bbbda20bef7e7d38d976c33e6c8d7ab01eb9d8304687"
+    },
+    {
+      "pwaPath": "src/lib/public-verification-error.ts",
+      "dataPath": "src/lib/public-verification-error.ts",
+      "bytes": 559,
+      "sha256": "32f746300a471609fe572461399b4e8aa9984207125c7e81646141154b301f66"
+    },
+    {
+      "pwaPath": "src/lib/substorm-activity-archive.ts",
+      "dataPath": "src/lib/substorm-activity-archive.ts",
+      "bytes": 12956,
+      "sha256": "6cb1eff89a5f2c4493e46fb6862e08447d6e18a1ae083dd8c100cfd1ac4ce3b6"
+    },
+    {
+      "pwaPath": "src/lib/substorm-activity-models.ts",
+      "dataPath": "src/lib/substorm-activity-models.ts",
+      "bytes": 23340,
+      "sha256": "70bc2b9131c27bf5a1f8a64c71c09b3f14ed27efa4689496caf813872e36c9de"
+    },
+    {
+      "pwaPath": "src/lib/substorm-activity-verification.ts",
+      "dataPath": "src/lib/substorm-activity-verification.ts",
+      "bytes": 12291,
+      "sha256": "a0d68e1ec2ec0b3bf64747c8cf184f05a4cf4c6c3027d0794e526ccc27c46637"
+    },
+    {
+      "pwaPath": "src/lib/substorm-activity-watch.ts",
+      "dataPath": "src/lib/substorm-activity-watch.ts",
+      "bytes": 4174,
+      "sha256": "14d05ebdcfce22ad885d687db1877d93be4a095f221cb29d237d8b1afe372a55"
+    },
+    {
+      "pwaPath": "src/lib/substorm-activity.ts",
+      "dataPath": "src/lib/substorm-activity.ts",
+      "bytes": 14630,
+      "sha256": "3bf4c25433b4db16a4d2323334928fcc1b25a701e0a487a867dd499460d3dcea"
+    },
+    {
+      "pwaPath": "src/lib/substorm-onset-archive.ts",
+      "dataPath": "src/lib/substorm-onset-archive.ts",
+      "bytes": 12015,
+      "sha256": "4d6ae3c309579252932599ec1d76096cbf552a43cf1e651c7fc25c2663c29394"
+    },
+    {
+      "pwaPath": "src/lib/substorm-onset-features.ts",
+      "dataPath": "src/lib/substorm-onset-features.ts",
+      "bytes": 34307,
+      "sha256": "c3010230de7a76bd7998013825d8f6598822c394864e54a8ed3a058ca881b42b"
+    },
+    {
+      "pwaPath": "src/lib/substorm-onset-models.ts",
+      "dataPath": "src/lib/substorm-onset-models.ts",
+      "bytes": 23579,
+      "sha256": "12babd34c3daae11d911b1d36450e461c964bf403bae007df2f84f1d11c658bc"
+    },
+    {
+      "pwaPath": "src/lib/substorm-onset-verification.ts",
+      "dataPath": "src/lib/substorm-onset-verification.ts",
+      "bytes": 17743,
+      "sha256": "23a510bc829755b8da4cb095865f5886b8771ed71dc8b86d345248ede87d9645"
+    },
+    {
+      "pwaPath": "src/lib/substorm-onset.ts",
+      "dataPath": "src/lib/substorm-onset.ts",
+      "bytes": 24794,
+      "sha256": "ad2926dd83209a81a283ca3e2bbf9a4e608601d5382fb198ca3182e436f2f7ce"
+    },
+    {
+      "pwaPath": "src/lib/windmi.ts",
+      "dataPath": "src/lib/windmi.ts",
+      "bytes": 11311,
+      "sha256": "8a3a404cdb514edaef3107ca7bdafc42b953279b12ef6ec19c2573fc89517c2d"
+    }
+  ]
+}

@@ -153,13 +153,10 @@ test("locked years are rejected before any fetch", () => {
     assert.match(ground.output, /Testfenster/);
     assert.equal(existsSync(out), false, "no output before the guard");
 
-    for (const year of ["2027", "2025"]) {
-      const guarded = runScript([join(ROOT, "scripts/fetch-omni-ace.mts"), join(temp, `ace-${year}`), year]);
-      if (year === "2027") {
-        assert.notEqual(guarded.status, 0);
-        assert.match(guarded.output, /Testfenster/);
-      }
-    }
+    const supermag2027 = runScript([join(ROOT, "scripts/fetch-supermag.mjs"), join(temp, "supermag-2027"), "2027"]);
+    assert.notEqual(supermag2027.status, 0, "fetch-supermag must reject 2027");
+    assert.match(supermag2027.output, /Testfenster/);
+    assert.equal(existsSync(join(temp, "supermag-2027")), false, "no cache directory before the guard");
   } finally {
     rmSync(temp, { recursive: true, force: true });
   }
