@@ -5,6 +5,7 @@ Dieses Repository ist die Quelle für die Datenstände der PWA
 [kai1973i/substorm-aurora-app](https://github.com/kai1973i/substorm-aurora-app).
 
 - **PWA-URL:** https://kai1973i.github.io/substorm-aurora-app/
+- **Live-Quellenpolitik:** SOLAR-1 primär; IMAP-Backup füllt fehlende SOLAR-1-Minuten/Bins und ist gekennzeichnet; ACE als letzter Rückfall; DSCOVR wird verworfen.
 - **Neue URL und 32-Tage-Beobachtung:** [Issue #2](https://github.com/kai1973i/substorm-aurora-app/issues/2)
 - **Quell-Repository (seit 2026-12-28 archiviert, Inhalt unverändert):** [kai1973i/substorm-aurora-forecast](https://github.com/kai1973i/substorm-aurora-forecast), Stand `79940df`
 - **Gemeinsames Projekt:** [Substurm-Aurora: Daten-Repo und PWA-Repo](https://github.com/users/kai1973i/projects/9)

@@ -1,8 +1,9 @@
 /**
  * Live wiring and status builder for the experimental |AL| activity forecast (30/60 min).
  *
- * Reuses the active-source 1-minute raw rows selected by the v5 onset data path
- * (`live.onset.data`), the same causal L1 -> Earth shift and the same 99-feature pipeline.
+ * Reuses the 1-minute raw rows selected by the v5 onset data path (`live.onset.data`),
+ * including marked IMAP-Auffüllung (backup) and ACE last resort, the same causal
+ * L1 -> Earth shift and the same 99-feature pipeline.
  * Values in nT are only emitted when the same minimum input quality is met: >= 50 % raw
  * coverage in the 120-minute window and >= 50 % valid IMF and plasma minutes. No value is
  * emitted when the newest active observation is older than 15 minutes relative to `nowMs`.
@@ -45,7 +46,7 @@ export const ACTIVITY_MODEL_NOTE =
   "Experimentelles Aktivitätsmodell (LightGBM, H=30/60 min) · Ziel |AL| = max(0, −Mittel(AL)) über je 5 Minuten ab t+H, Ziel nur aus AL/AE · 99 Features wie v5-Onset (120-min-Basis, 360-min-Kontext) · Varianten tweedie15 (Mittel) und quantile75_full (oberes Quartil, α = 0,75) · H=60-Mittel mit oberer Hinge-Tail-Abbildung p_cal = p + 0,7826·max(0, p − 200 nT) (monoton, ohne 0-Klemmung) · 5-min-UTC-Training, 1-min-Live-Eingaben (Live-Domäne mit archiviertem SWPC-ACE gegen OMNI geprüft: 99,99 % Gates, 76,4 % Rohabdeckung, Merkmalskorrelation Median 0,883; ohne SOLAR-1-Historie) · vierstufige experimentelle Anzeige auf Basis des H=60-Mittels (Grün unter 200, Gelb 200 bis unter 300, Orange 300 bis unter 500, Rot ab 500 nT, Farbe nie ohne Text und Wert) · kein amtlicher Alarm; optionale lokale Hinweise (Standard aus, kein Push, Mindeststufe wählbar, Standard Orange, höchstens einmal je Stufe und Episode, Rücksetzen unter 180 nT) · Testfenster 2026-11 bis 2027-10 gesperrt und nicht ausgewertet.";
 
 export const ACTIVITY_METHOD_NOTE =
-  "Aktivitätsprognose (experimentell) · 30/60 min · Werte in nT, keine Wahrscheinlichkeit, kein amtlicher Alarm, keine Aussage zu Polarlichtsichtbarkeit · vierstufige Anzeige auf Basis des H=60-Mittels (Grün unter 200, Gelb 200 bis unter 300, Orange 300 bis unter 500, Rot ab 500 nT) · optionale lokale Hinweise (Standard aus, kein Push; Mindeststufe wählbar, Standard Orange; höchstens einmal je Stufe und Episode; Rücksetzen unter 180 nT) · keine Aussage bei Datenalter > 15 min oder Abdeckung < 50 % · Ausgabezeit = jüngste aktive Beobachtungsminute + 1 min (Erdzeit), nie Browseruhr · Erdzeit kausal aus L1: floor_minute(obs + 1.410.000 km / speed), Zeilen mit speed außerhalb 150–2200 km/s oder Lag > 180 min entfallen · Quelle SOLAR-1 primär, ACE nur bei fehlender oder veralteter Primärquelle als Backup, nie gemischt; DSCOVR/IMAP nie verwendet.";
+  "Aktivitätsprognose (experimentell) · 30/60 min · Werte in nT, keine Wahrscheinlichkeit, kein amtlicher Alarm, keine Aussage zu Polarlichtsichtbarkeit · vierstufige Anzeige auf Basis des H=60-Mittels (Grün unter 200, Gelb 200 bis unter 300, Orange 300 bis unter 500, Rot ab 500 nT) · optionale lokale Hinweise (Standard aus, kein Push; Mindeststufe wählbar, Standard Orange; höchstens einmal je Stufe und Episode; Rücksetzen unter 180 nT) · keine Aussage bei Datenalter > 15 min oder Abdeckung < 50 % · Ausgabezeit = jüngste aktive Beobachtungsminute + 1 min (Erdzeit), nie Browseruhr · Erdzeit kausal aus L1: floor_minute(obs + 1.410.000 km / speed), Zeilen mit speed außerhalb 150–2200 km/s oder Lag > 180 min entfallen · Quelle SOLAR-1 primär, IMAP-Backup füllt Lücken von SOLAR-1 (gekennzeichnet), ACE als letzter Rückfall; je Minute genau eine Quelle; DSCOVR nie verwendet.";
 
 export type ActivityForecastStatusKind =
   | "loading"
@@ -88,6 +89,10 @@ export interface ActivityForecastStatus {
   methodNote: string;
   source: string | null;
   fallbackUsed: boolean;
+  imapBackupUsed?: boolean;
+  aceBackupUsed?: boolean;
+  imapBackupRows?: number;
+  aceBackupRows?: number;
 }
 
 function issueForReference(referenceMs: number): number {
@@ -170,6 +175,10 @@ export function buildActivityForecastStatus(
     methodNote: ACTIVITY_METHOD_NOTE,
     source: data?.source ?? null,
     fallbackUsed: data?.fallbackUsed ?? false,
+    imapBackupUsed: data?.imapBackupUsed ?? false,
+    aceBackupUsed: data?.aceBackupUsed ?? false,
+    imapBackupRows: data?.imapBackupRows ?? 0,
+    aceBackupRows: data?.aceBackupRows ?? 0,
   };
 
   const modelState: OnsetModelLoadState =
@@ -281,7 +290,13 @@ export function buildActivityForecastStatus(
   return {
     ...base,
     inputsContext,
-    watch: buildActivityWatch({ source: base.source, fallbackUsed: base.fallbackUsed, quality }),
+    watch: buildActivityWatch({
+      source: base.source,
+      fallbackUsed: base.fallbackUsed,
+      imapBackupUsed: base.imapBackupUsed,
+      aceBackupUsed: base.aceBackupUsed,
+      quality,
+    }),
     status: "ok",
     headline: "Aktivitätsprognose für 30/60 min",
     detail: `Berechnet für Ausgabezeit ${new Date(issue).toISOString()} UTC (Erdzeit) aus 99 Features; jüngste Erdzeit-Minute ${new Date(quality.lastEarthMinuteMs as number).toISOString()} UTC, Randlücke ${quality.tailGapMinutes} min. Ausgabezeit = jüngste aktive Beobachtungsminute + 1 min, nicht die Browseruhr.`,

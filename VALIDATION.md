@@ -173,12 +173,14 @@ Das Training schreibt `src/lib/probabilistic-model.json` und `public/data/valida
 
 ## Quellenwahl der 5-Minuten-Pipeline (Modell 3.0.0)
 
-Geprüft wird die neue strenge Quellenwahl für das Hauptmodell 3.0.0. Die Modellgewichte,
-Features und Schwellen sind unverändert; verglichen wird nur die Datenaufbereitung. Die
-Pipeline nutzt nur aktive Zeilen von SOLAR1/ACE, paart Magnetfeld und Plasma nur innerhalb
-derselben Quelle (±1 Minute) und wählt eine Quelle: SOLAR-1 primär, solange nutzbare Paare
-höchstens 15 Minuten älter als ACE sind, sonst ACE als Backup. Quellen werden nie gemischt.
-DSCOVR-, IMAP-, unbekannte und inaktive Zeilen werden gezählt und verworfen. Das Raster ist
+Geprüft wird die strenge Quellenwahl für das Hauptmodell 3.0.0 mit SOLAR-1/ACE-Daten (Stand
+vor der IMAP-Erweiterung vom 2026-12-28). Die Modellgewichte, Features und Schwellen sind
+unverändert; verglichen wird nur die Datenaufbereitung. Die Pipeline nutzt je 5-Minuten-Bin
+genau eine Quelle: SOLAR-1 primär, IMAP-Backup füllt Lücken von SOLAR-1 (auch SWPC-Zeilen
+mit `active: false`, sofern vollständige Messpaare vorliegen) und ist gekennzeichnet, ACE
+ist letzter Rückfall. Magnetfeld und Plasma werden nur innerhalb derselben Quelle (±1 Minute)
+gepaart. Die frühere Prüfung verwendete nur aktive SOLAR1/ACE-Zeilen und verwarf IMAP;
+DSCOVR-, unbekannte und inaktive SOLAR1/ACE-Zeilen werden weiterhin verworfen. Das Raster ist
 fest 5 Minuten UTC mit Lücken; bis zur gewählten Grenze (0/10/20/30 Minuten, Standard 30)
 wird vorwärts aufgefüllt, längere Lücken unterbrechen die Reihe. Die Wahrscheinlichkeit
 braucht 49 durchgehende gültige Bins bis zum neuesten Bin; bei fehlender Quelle oder
@@ -483,7 +485,7 @@ AL-Onsets verglichen werden kann. Das läuft ohne externen Dienst über GitHub A
   Rechnung wie die App. Pro neuem 5-Minuten-L1-Bin wird eine Zeile an
   `live_predictions.jsonl` angehängt (Deduplizierung über den Bin-Zeitpunkt; defekte Zeilen
   werden verworfen; atomares Schreiben). Felder: `bin`, `loggedAt`, `p`, `percent`, `bz`, `v`,
-  `n`, `delayMinutes`, `source` (`SOLAR1`/`ACE`), `fallbackUsed`, `modelVersion`.
+  `n`, `delayMinutes`, `source` (`SOLAR1`/`IMAP`/`ACE`), `fallbackUsed`, `imapBackupUsed`, `aceBackupUsed`, `imapBackupBins`, `aceBackupBins`, `sourcesUsed`, `modelVersion`.
 - Das Protokoll liegt auf dem separaten Branch `live-log`, damit häufige Commits nicht den
   Pages-Build auslösen. Der Workflow braucht Schreibrechte für `GITHUB_TOKEN`.
   **Hinweis:** Nach dem Push muss `.github/workflows/live-check.yml` einmal manuell
@@ -1970,7 +1972,7 @@ SHA-256-Prüfsummen stehen in `live_models.json["files"]` und werden von
   nicht möglich, weil der App Trainings-Quantile je Feature fehlen; die Genauigkeit selbst
   liefert nur die AL-Prüfung. Tests: `tests/substorm-onset-archive.test.ts`.
 - **Quellen und SuperMAG:** Die Live-Eingaben kommen aus NOAA-SWPC-RTSW-1-Minuten-Rohdaten
-  der aktiven Quelle (SOLAR-1 primär, ACE nur Backup; DSCOVR/IMAP nie, Quellen nie gemischt).
+  der aktiven Quelle (SOLAR-1 primär, IMAP-Backup gekennzeichnet, ACE als letzter Rückfall; je Minute genau eine Quelle; DSCOVR nie).
   Die Gewichte wurden mit SuperMAG-Onsetlisten trainiert; die SuperMAG-Nutzungsregeln sind zu
   beachten (siehe `public/models/substorm-onset/README.md`). SuperMAG liefert keine
   Echtzeitdaten und wird zur Laufzeit nicht abgefragt. Weder das Archiv (`onset-log`) noch die

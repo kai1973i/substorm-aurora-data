@@ -21,6 +21,8 @@ export const ACTIVITY_VERIFY_MIN_SAMPLE = 10;
 export function buildActivityWatch(input: {
   source: string | null;
   fallbackUsed: boolean;
+  imapBackupUsed?: boolean;
+  aceBackupUsed?: boolean;
   quality: ActivityForecastQuality | null;
 }): ActivityWatch {
   const flags: string[] = [];
@@ -59,7 +61,12 @@ export function buildActivityWatch(input: {
       flags.push(`Randlücke ${q.tailGapMinutes} min`);
     }
   }
-  if (input.fallbackUsed || input.source === "ACE") {
+  if (input.imapBackupUsed || input.source === "IMAP") {
+    flags.push(
+      "IMAP-Backup aktiv: füllt Lücken von SOLAR-1 und ist im Quellenhinweis gekennzeichnet; IMAP ist nicht mit der SOLAR-1-Historie geprüft",
+    );
+  }
+  if (input.aceBackupUsed || input.fallbackUsed || input.source === "ACE") {
     flags.push(
       "Backup-Quelle ACE aktiv: nicht mit SOLAR-1-Historie geprüft; die Live-Prüfung nutzt ACE als Proxy",
     );

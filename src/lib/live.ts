@@ -8,9 +8,10 @@
  *   https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json
  *
  * Source policy, 5-minute grid, freshness gate and all model calculations live
- * in the pure module ./live-source.ts. Only active SOLAR1/ACE rows of one
- * selected source are used; DSCOVR/IMAP and unknown sources are never used and
- * sources are never mixed. Model 3.0.0 weights and features are unchanged.
+ * in the pure module ./live-source.ts. SOLAR-1 is primary; IMAP backup fills
+ * missing SOLAR-1 5-minute bins (marked), ACE is the last-resort backup. One
+ * source per bin; DSCOVR and unknown sources are never used. Model 3.0.0
+ * weights and features are unchanged.
  *
  * Times from SWPC are UTC at the spacecraft (L1). Solar wind needs about
  * 30-60 min to reach the magnetopause; delayMinutes gives the current estimate.
@@ -26,7 +27,7 @@ const WIND_URL = "https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json";
 
 export interface LiveForecast extends LiveSourceForecastCore {
   fetchedAt: string;
-  /** Frozen v5 onset tile: active SOLAR-1/ACE 1-min raw rows or the source-policy error. */
+  /** Frozen v5 onset tile: SOLAR-1/IMAP/ACE 1-min raw rows or the source-policy error. */
   onset: OnsetLiveDataResult;
 }
 

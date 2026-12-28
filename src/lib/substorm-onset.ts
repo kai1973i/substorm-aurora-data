@@ -2,11 +2,13 @@
  * Live wiring and status builder for the frozen v5 substorm-onset tile.
  *
  * The browser fetches the NOAA SWPC RTSW 1-minute raw payloads (`rtsw_mag_1m.json`,
- * `rtsw_wind_1m.json`). Source policy (same as the Python live path): SOLAR-1 primary,
- * ACE backup only when the primary has no current data, never mix sources, DSCOVR and IMAP
- * are never used. A primary whose newest usable active observation is more than 15 minutes
- * older than the newest usable ACE observation counts as stale, so the backup is used.
- * Only rows with `active` set for the chosen source are kept. Raw rows are merged by observation minute,
+ * `rtsw_wind_1m.json`). Source policy: SOLAR-1 primary; IMAP backup fills SOLAR-1
+ * gaps first, ACE is the last-resort backup. One source per observation minute; DSCOVR
+ * and unknown sources are never used. SOLAR-1 and ACE need `active === true`; SWPC marks
+ * current IMAP rows inactive, so usable IMAP rows are accepted with a visible marker.
+ * A primary whose newest usable observation is more than 15 minutes older than the
+ * newest usable backup observation counts as stale, so the fresh backup becomes current.
+ * Raw rows are merged by observation minute,
  * shifted causally to Earth bow-shock minutes and scored with the frozen LightGBM/XGBoost
  * boosters for 15/30/60 min. Missing values stay NaN and are never replaced by 0.
  *
@@ -41,33 +43,51 @@ import {
 } from "./substorm-onset-models.ts";
 
 export const ONSET_PRIMARY_SOURCE = "SOLAR1";
+export const ONSET_IMAP_SOURCE = "IMAP";
 export const ONSET_BACKUP_SOURCE = "ACE";
 export const ONSET_MIN_COVERAGE = 0.5;
 export const ONSET_MAX_DATA_AGE_MINUTES = 15;
 
-const ALLOWED_SOURCES = new Set<string>([ONSET_PRIMARY_SOURCE, ONSET_BACKUP_SOURCE]);
-const FORBIDDEN_SOURCES = new Set<string>(["DSCOVR", "IMAP"]);
+const ALLOWED_SOURCES = new Set<string>([
+  ONSET_PRIMARY_SOURCE,
+  ONSET_IMAP_SOURCE,
+  ONSET_BACKUP_SOURCE,
+]);
+const FORBIDDEN_SOURCES = new Set<string>(["DSCOVR"]);
 const MINUTE_MS = 60_000;
 const SOURCE_POLICY_NOTE =
-  "SOLAR-1 primär, ACE nur als Backup bei fehlender oder veralteter Primärquelle; Quellen werden nie gemischt; DSCOVR und IMAP werden nie verwendet";
+  "SOLAR-1 primär, IMAP-Backup füllt Lücken von SOLAR-1 (gekennzeichnet), ACE als letzter Rückfall; je Minute genau eine Quelle; DSCOVR wird nie verwendet";
 
 export const SUBSTORM_ONSET_MODEL_NOTE =
   "v5-Modell (LightGBM + XGBoost, je 100 Bäume) · 99 Features (64 Basis + 35 erweiterte, 360-min-Kontext) · Kalibrierung isotonic_linear auf 2025-11-01 bis 2026-10-31 · vx = proton_vx_gse (GSE), Rückfall −speed nur bei fehlendem Wert · Labels nur Newell & Gjerloev (2011) · Testfenster 2026-11 bis 2027-10 gesperrt und nicht ausgewertet · kein operativer Betriebspunkt festgelegt.";
 export const SUBSTORM_ONSET_METHOD_NOTE =
-  "Substurm-Onset-Modell (v5) · 15/30/60 min · kalibrierte Wahrscheinlichkeiten · keine operationelle Warnung · keine Wahrscheinlichkeit bei Datenalter > 15 min · Erdzeit kausal aus L1: floor_minute(obs + 1.410.000 km / speed), Zeilen mit speed außerhalb 150–2200 km/s oder Lag > 180 min entfallen · Quelle SOLAR-1 primär, ACE nur bei fehlender oder veralteter Primärquelle als Backup, nie gemischt; DSCOVR/IMAP nie verwendet.";
+  "Substurm-Onset-Modell (v5) · 15/30/60 min · kalibrierte Wahrscheinlichkeiten · keine operationelle Warnung · keine Wahrscheinlichkeit bei Datenalter > 15 min · Erdzeit kausal aus L1: floor_minute(obs + 1.410.000 km / speed), Zeilen mit speed außerhalb 150–2200 km/s oder Lag > 180 min entfallen · Quelle SOLAR-1 primär, IMAP-Backup füllt Lücken von SOLAR-1 (gekennzeichnet), ACE als letzter Rückfall; je Minute genau eine Quelle; DSCOVR nie verwendet.";
 
 /* -------------------------------------------------------------------------- */
 /* SWPC raw payloads -> selected active source rows                            */
 /* -------------------------------------------------------------------------- */
 
+export type OnsetSourceId =
+  | typeof ONSET_PRIMARY_SOURCE
+  | typeof ONSET_IMAP_SOURCE
+  | typeof ONSET_BACKUP_SOURCE;
+
 export interface OnsetLiveData {
-  source: typeof ONSET_PRIMARY_SOURCE | typeof ONSET_BACKUP_SOURCE;
+  /** Source of the newest usable observation minute (current source). */
+  source: OnsetSourceId;
+  /** True when the current source is a backup (IMAP or ACE). */
   fallbackUsed: boolean;
-  /** Merged raw L1 observations of the chosen active source (before the Earth shift). */
+  /** True when at least one raw minute came from IMAP / ACE. */
+  imapBackupUsed?: boolean;
+  aceBackupUsed?: boolean;
+  /** Number of raw L1 minutes supplied by IMAP / ACE. */
+  imapBackupRows?: number;
+  aceBackupRows?: number;
+  /** Merged raw L1 observations, one source per minute (before the Earth shift). */
   rawRows: OnsetRawRow[];
-  /** Newest observation minute (UTC ms) across the selected source's rows. */
+  /** Newest observation minute (UTC ms) of the current source. */
   referenceMs: number;
-  /** DSCOVR/IMAP rows found in the payloads; counted, ignored and never used. */
+  /** DSCOVR rows found in the payloads; counted, ignored and never used. */
   ignoredForbiddenRows: number;
 }
 
@@ -203,27 +223,21 @@ export function buildOnsetLiveData(magPayload: unknown, windPayload: unknown): O
     FORBIDDEN_SOURCES.has(row.source),
   ).length;
 
-  const activeSources = new Set<string>();
-  for (const row of [...mag, ...wind]) {
-    if (row.active && ALLOWED_SOURCES.has(row.source)) activeSources.add(row.source);
-  }
-  if (activeSources.size === 0) {
-    return {
-      data: null,
-      error: `Keine aktive zulässige SWPC-Quelle: SWPC meldet weder SOLAR-1 noch ACE als aktiv (${SOURCE_POLICY_NOTE}).`,
-    };
-  }
+  const usableRow = (
+    row: { source: string; active: boolean },
+    source: OnsetSourceId,
+  ): boolean =>
+    row.source === source && ALLOWED_SOURCES.has(row.source) &&
+    (source === ONSET_IMAP_SOURCE || row.active);
 
-  const rowsForSource = (
-    source: typeof ONSET_PRIMARY_SOURCE | typeof ONSET_BACKUP_SOURCE,
-  ): OnsetRawRow[] => {
+  const rowsForSource = (source: OnsetSourceId): OnsetRawRow[] => {
     const magByMinute = new Map<number, SourceMagRow>();
     for (const row of mag) {
-      if (row.active && row.source === source) magByMinute.set(row.minuteMs, row);
+      if (usableRow(row, source)) magByMinute.set(row.minuteMs, row);
     }
     const windByMinute = new Map<number, SourceWindRow>();
     for (const row of wind) {
-      if (row.active && row.source === source) windByMinute.set(row.minuteMs, row);
+      if (usableRow(row, source)) windByMinute.set(row.minuteMs, row);
     }
 
     const minutes = [...new Set([...magByMinute.keys(), ...windByMinute.keys()])].sort(
@@ -271,42 +285,78 @@ export function buildOnsetLiveData(magPayload: unknown, windPayload: unknown): O
     return rows;
   };
 
-  const primaryRows = activeSources.has(ONSET_PRIMARY_SOURCE)
-    ? rowsForSource(ONSET_PRIMARY_SOURCE)
-    : [];
-  const backupRows = activeSources.has(ONSET_BACKUP_SOURCE)
-    ? rowsForSource(ONSET_BACKUP_SOURCE)
-    : [];
-  if (primaryRows.length === 0 && backupRows.length === 0) {
-    const activeSource = activeSources.has(ONSET_PRIMARY_SOURCE)
-      ? ONSET_PRIMARY_SOURCE
-      : ONSET_BACKUP_SOURCE;
+  const rowsBySource: Record<OnsetSourceId, OnsetRawRow[]> = {
+    [ONSET_PRIMARY_SOURCE]: rowsForSource(ONSET_PRIMARY_SOURCE),
+    [ONSET_IMAP_SOURCE]: rowsForSource(ONSET_IMAP_SOURCE),
+    [ONSET_BACKUP_SOURCE]: rowsForSource(ONSET_BACKUP_SOURCE),
+  };
+  const newestOf = (source: OnsetSourceId): number | null => {
+    const rows = rowsBySource[source];
+    return rows.length > 0 ? rows[rows.length - 1].tMs : null;
+  };
+  const primaryNewest = newestOf(ONSET_PRIMARY_SOURCE);
+  const imapNewest = newestOf(ONSET_IMAP_SOURCE);
+  const aceNewest = newestOf(ONSET_BACKUP_SOURCE);
+  const backups = [
+    { id: ONSET_IMAP_SOURCE as OnsetSourceId, newest: imapNewest },
+    { id: ONSET_BACKUP_SOURCE as OnsetSourceId, newest: aceNewest },
+  ].filter((entry): entry is { id: OnsetSourceId; newest: number } => entry.newest !== null);
+  backups.sort((a, b) => b.newest - a.newest || (a.id === ONSET_IMAP_SOURCE ? -1 : 1));
+  const newestBackup = backups.length > 0 ? backups[0] : null;
+  if (primaryNewest === null && newestBackup === null) {
     return {
       data: null,
-      error: `Die aktive SWPC-Quelle ${activeSource} hat als aktiv markierte Zeilen, aber keine nutzbaren Messwerte.`,
+      error: `Keine nutzbare SWPC-Quelle: SOLAR-1, IMAP und ACE liefern keine verwendbaren Messwerte (${SOURCE_POLICY_NOTE}).`,
     };
   }
 
-  // Keep SOLAR-1 as primary while it is no more than 15 minutes older than ACE.
-  // An inactive or stale primary lets the fresh ACE backup take over without mixing.
-  const primaryNewest = primaryRows.length > 0 ? primaryRows[primaryRows.length - 1].tMs : null;
-  const backupNewest = backupRows.length > 0 ? backupRows[backupRows.length - 1].tMs : null;
-  const backupIsClearlyNewer =
-    primaryNewest !== null &&
-    backupNewest !== null &&
-    primaryNewest + ONSET_MAX_DATA_AGE_MINUTES * MINUTE_MS < backupNewest;
-  const chosen =
-    primaryNewest === null || backupIsClearlyNewer
-      ? ONSET_BACKUP_SOURCE
-      : ONSET_PRIMARY_SOURCE;
-  const rawRows = chosen === ONSET_PRIMARY_SOURCE ? primaryRows : backupRows;
+  let chosen: OnsetSourceId;
+  let referenceMs: number;
+  if (primaryNewest !== null) {
+    const backupClearlyNewer =
+      newestBackup !== null &&
+      primaryNewest + ONSET_MAX_DATA_AGE_MINUTES * MINUTE_MS < newestBackup.newest;
+    if (backupClearlyNewer && newestBackup !== null) {
+      chosen = newestBackup.id;
+      referenceMs = newestBackup.newest;
+    } else {
+      chosen = ONSET_PRIMARY_SOURCE;
+      referenceMs = primaryNewest;
+    }
+  } else {
+    chosen = newestBackup!.id;
+    referenceMs = newestBackup!.newest;
+  }
+
+  // One source per minute: SOLAR-1 if present, else IMAP, else ACE. Rows after
+  // the current reference do not shift the present while SOLAR-1 is fresh.
+  const merged = new Map<number, OnsetRawRow>();
+  for (const source of [ONSET_PRIMARY_SOURCE, ONSET_IMAP_SOURCE, ONSET_BACKUP_SOURCE] as const) {
+    for (const row of rowsBySource[source]) {
+      if (row.tMs > referenceMs) continue;
+      if (!merged.has(row.tMs)) merged.set(row.tMs, { ...row, source });
+    }
+  }
+  const rawRows = [...merged.values()].sort((a, b) => a.tMs - b.tMs);
+  const imapBackupRows = rawRows.filter((row) => row.source === ONSET_IMAP_SOURCE).length;
+  const aceBackupRows = rawRows.filter((row) => row.source === ONSET_BACKUP_SOURCE).length;
+  if (rawRows.length === 0) {
+    return {
+      data: null,
+      error: `Die gewählte SWPC-Quelle ${chosen} hat keine verwendbaren Messwerte (${SOURCE_POLICY_NOTE}).`,
+    };
+  }
 
   return {
     data: {
       source: chosen,
-      fallbackUsed: chosen === ONSET_BACKUP_SOURCE,
+      fallbackUsed: chosen !== ONSET_PRIMARY_SOURCE,
+      imapBackupUsed: imapBackupRows > 0,
+      aceBackupUsed: aceBackupRows > 0,
+      imapBackupRows,
+      aceBackupRows,
       rawRows,
-      referenceMs: rawRows[rawRows.length - 1].tMs,
+      referenceMs,
       ignoredForbiddenRows,
     },
     error: null,
@@ -368,9 +418,14 @@ export interface SubstormOnsetStatus {
   inputsText: string;
   modelNote: string;
   methodNote: string;
-  /** Chosen active SWPC source ('SOLAR1' or 'ACE'); null without live data. */
+  /** Current SWPC source ('SOLAR1', 'IMAP' or 'ACE'); null without live data. */
   source: string | null;
   fallbackUsed: boolean;
+  imapBackupUsed?: boolean;
+  aceBackupUsed?: boolean;
+  /** Raw L1 minutes supplied by IMAP / ACE in the selected row set. */
+  imapBackupRows?: number;
+  aceBackupRows?: number;
 }
 
 function issueForReference(referenceMs: number): number {
@@ -447,6 +502,10 @@ export function buildSubstormOnsetStatus(input: SubstormOnsetInput): SubstormOns
     methodNote: SUBSTORM_ONSET_METHOD_NOTE,
     source: data?.source ?? null,
     fallbackUsed: data?.fallbackUsed ?? false,
+    imapBackupUsed: data?.imapBackupUsed ?? false,
+    aceBackupUsed: data?.aceBackupUsed ?? false,
+    imapBackupRows: data?.imapBackupRows ?? 0,
+    aceBackupRows: data?.aceBackupRows ?? 0,
   };
 
   const modelState: OnsetModelLoadState =

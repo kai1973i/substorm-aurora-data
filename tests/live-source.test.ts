@@ -111,12 +111,16 @@ test("source selection uses only active SOLAR1/ACE rows and ignores extreme inac
 
   const extraMag: Record<string, unknown>[] = [];
   const extraWind: Record<string, unknown>[] = [];
-  // Forbidden active sources with extreme values and newer timestamps.
-  for (const source of ["IMAP", "DSCOVR"]) {
+  // Forbidden active source DSCOVR with extreme values and newer timestamps.
+  for (const source of ["DSCOVR"]) {
     const t = last + 30 * MIN;
     extraMag.push(magRow(t, source, true, { by: 900, bz: -900 }));
     extraWind.push(windRow(t, source, true, { v: 5000, n: 999 }));
   }
+  // IMAP is allowed as backup, but SOLAR1 already fills these bins; extreme
+  // IMAP rows in the same bins must never mix into or replace SOLAR1.
+  extraMag.push(magRow(last, "IMAP", false, { by: 900, bz: -900 }));
+  extraWind.push(windRow(last, "IMAP", false, { v: 5000, n: 999 }));
   // Unknown active source.
   extraMag.push(magRow(last + 35 * MIN, "MYSTERY", true, { by: 700, bz: -700 }));
   extraWind.push(windRow(last + 35 * MIN, "MYSTERY", true, { v: 4500, n: 500 }));
@@ -133,8 +137,12 @@ test("source selection uses only active SOLAR1/ACE rows and ignores extreme inac
   assert.equal(full.source.id, "SOLAR1");
   assert.equal(full.source.name, "SOLAR-1");
   assert.equal(full.source.fallbackUsed, false);
+  assert.equal(full.source.imapBackupUsed, false);
+  assert.equal(full.source.aceBackupUsed, false);
+  assert.equal(full.source.imapBackupBins, 0);
+  assert.equal(full.source.aceBackupBins, 0);
   assert.equal(full.source.magLatest, iso(last));
-  assert.equal(full.source.ignoredForbiddenRows, 4);
+  assert.equal(full.source.ignoredForbiddenRows, 2);
   assert.equal(full.source.ignoredUnknownRows, 2);
   assert.equal(full.source.ignoredInactiveRows, 4);
   assert.deepEqual(full.probability, baseline.probability);
@@ -214,14 +222,18 @@ test("SOLAR1 stays primary up to 15 minutes behind ACE, then the fresh ACE backu
   });
   assert.equal(older.selection.source, "ACE");
   assert.equal(older.selection.fallbackUsed, true);
+  assert.equal(older.selection.aceBackupUsed, true);
+  assert.equal(older.selection.imapBackupUsed, false);
   assert.equal(older.selection.referenceMs, primaryLast + 20 * MIN);
-  assert.equal(older.selection.rows.length, 5);
+  assert.equal(older.selection.rows.length, 64);
+  const aceTail = older.selection.rows.slice(-4);
   assert.deepEqual(
-    older.selection.rows.map((row) => row.t),
-    aceNewer.times,
-    "only ACE rows feed the fallback series",
+    aceTail.map((row) => row.t),
+    aceNewer.times.slice(1),
+    "ACE fills the newer bins while SOLAR1 history stays as primary",
   );
-  assert.equal(older.selection.rows[0].bz, aceNewer.mag[0].bz_gsm);
+  assert.ok(aceTail.every((row) => row.source === "ACE"));
+  assert.equal(aceTail[0].bz, aceNewer.mag[1].bz_gsm);
 
   // Primary rows exist but are not usable; empty source -> no statement.
   const unusable = buildLiveSourceForecast(
@@ -231,7 +243,52 @@ test("SOLAR1 stays primary up to 15 minutes behind ACE, then the fresh ACE backu
   );
   assert.equal(unusable.source.id, null);
   assert.equal(unusable.probability, null);
-  assert.match(unusable.probabilityError ?? "", /Keine nutzbare aktive SWPC-Quelle/);
+  assert.match(unusable.probabilityError ?? "", /Keine nutzbare SWPC-Quelle/);
+});
+
+test("IMAP backup fills SOLAR-1 gaps, accepts inactive IMAP rows and marks the bins", () => {
+  const primary = sourceSeries(BASE, 60, "SOLAR1");
+  const gapIndexes = [20, 21, 22, 23];
+  // Remove SOLAR1 rows in 4 bins (20 minutes). IMAP rows are inactive like SWPC.
+  const keep = (i: number) => !gapIndexes.includes(i);
+  const mag = primary.mag.filter((_, i) => keep(i));
+  const wind = primary.wind.filter((_, i) => keep(i));
+  for (const i of gapIndexes) {
+    const t = primary.times[i];
+    mag.push(magRow(t, "IMAP", false, { by: 9, bz: -8 }));
+    wind.push(windRow(t, "IMAP", false, { v: 450, n: 7 }));
+  }
+  const last = primary.times[primary.times.length - 1];
+  const forecast = buildLiveSourceForecast(mag, wind, { nowMs: last + MIN });
+  assert.equal(forecast.source.id, "SOLAR1");
+  assert.equal(forecast.source.fallbackUsed, false);
+  assert.equal(forecast.source.imapBackupUsed, true);
+  assert.equal(forecast.source.aceBackupUsed, false);
+  assert.equal(forecast.source.imapBackupBins, 4);
+  assert.ok(forecast.source.sourcesUsed.includes("SOLAR1"));
+  assert.ok(forecast.source.sourcesUsed.includes("IMAP"));
+  assert.ok(forecast.current);
+  assert.ok(forecast.probability);
+  assert.ok(forecast.warnings.some((w) => w.includes("IMAP-Backup")));
+  const series = buildLiveSourceSeries(mag, wind, { nowMs: last + MIN });
+  const gapIndex = series.grid.findIndex((bin) => bin.t === primary.times[gapIndexes[0]]);
+  assert.ok(gapIndex >= 0);
+  assert.equal(series.grid[gapIndex].by, 9);
+  assert.equal(series.grid[gapIndex].v, 450);
+  assert.equal(series.gridSources[gapIndex], "IMAP");
+
+  // IMAP only (inactive rows): visible backup source, no SOLAR1 needed.
+  const imapOnly = sourceSeries(BASE, 60, "IMAP", 5);
+  const imapMag = imapOnly.mag.map((row) => ({ ...row, active: false }));
+  const imapWind = imapOnly.wind.map((row) => ({ ...row, active: false }));
+  const onlyForecast = buildLiveSourceForecast(imapMag, imapWind, {
+    nowMs: imapOnly.times[imapOnly.times.length - 1] + MIN,
+  });
+  assert.equal(onlyForecast.source.id, "IMAP");
+  assert.equal(onlyForecast.source.name, "IMAP");
+  assert.equal(onlyForecast.source.fallbackUsed, true);
+  assert.equal(onlyForecast.source.imapBackupUsed, true);
+  assert.ok(onlyForecast.probability);
 });
 
 test("fixed 5-minute grid keeps gaps and fills only runs up to the configured limit", () => {
@@ -377,8 +434,8 @@ test("stale or missing source suppresses the main probability", () => {
   assert.ok(stale.warnings.some((w) => w.includes("SWPC-Daten veraltet")));
 
   const forbiddenOnly = buildLiveSourceForecast(
-    [magRow(BASE, "IMAP", true), magRow(BASE, "DSCOVR", true)],
-    [windRow(BASE, "IMAP", true), windRow(BASE, "DSCOVR", true)],
+    [magRow(BASE, "DSCOVR", true)],
+    [windRow(BASE, "DSCOVR", true)],
     { nowMs: BASE + MIN },
   );
   assert.equal(forbiddenOnly.source.id, null);
@@ -388,8 +445,8 @@ test("stale or missing source suppresses the main probability", () => {
   assert.equal(forbiddenOnly.windmi, null);
   assert.equal(forbiddenOnly.oval, null);
   assert.equal(forbiddenOnly.probability, null);
-  assert.match(forbiddenOnly.probabilityError ?? "", /Keine nutzbare aktive SWPC-Quelle/);
-  assert.equal(forbiddenOnly.source.ignoredForbiddenRows, 4);
+  assert.match(forbiddenOnly.probabilityError ?? "", /Keine nutzbare SWPC-Quelle/);
+  assert.equal(forbiddenOnly.source.ignoredForbiddenRows, 2);
 });
 
 test("complete single-source data matches the legacy pipeline exactly", () => {

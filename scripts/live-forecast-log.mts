@@ -14,8 +14,13 @@
  *     "percent": 1.3,
  *     "bz": -0.54, "v": 371.9, "n": 13.31,
  *     "delayMinutes": 78,                 // estimated L1 -> Earth travel time
- *     "source": "SOLAR1",                 // selected active source (SOLAR1 or ACE)
- *     "fallbackUsed": false,              // true when ACE is the backup
+ *     "source": "SOLAR1",                 // current source (SOLAR1, IMAP or ACE)
+ *     "fallbackUsed": false,              // true when the current source is IMAP/ACE
+ *     "imapBackupUsed": false,            // true when IMAP filled SOLAR-1 bins
+ *     "aceBackupUsed": false,             // true when ACE filled bins
+ *     "imapBackupBins": 0,                // number of 5-min bins from IMAP (48 h grid)
+ *     "aceBackupBins": 0,                 // number of 5-min bins from ACE (48 h grid)
+ *     "sourcesUsed": ["SOLAR1"],         // all sources used in the 48 h grid
  *     "modelVersion": "1.0.0"
  *   }
  *
@@ -80,6 +85,11 @@ async function main() {
     delayMinutes: forecast.delayMinutes,
     source: forecast.source.id,
     fallbackUsed: forecast.source.fallbackUsed,
+    imapBackupUsed: forecast.source.imapBackupUsed,
+    aceBackupUsed: forecast.source.aceBackupUsed,
+    imapBackupBins: forecast.source.imapBackupBins,
+    aceBackupBins: forecast.source.aceBackupBins,
+    sourcesUsed: forecast.source.sourcesUsed,
     modelVersion: PROB_MODEL.version,
   };
 

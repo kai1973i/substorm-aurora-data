@@ -121,6 +121,8 @@ const EPSILON_FACTOR_W = 1.0e7 * 1000.0 * (1.0e-9) ** 2 * L0_M ** 2;
 export interface OnsetRawRow {
   /** Observation/earth minute, aligned to UTC whole minutes (ms). */
   tMs: number;
+  /** Optional source marker (SOLAR1, IMAP, ACE) for L1 rows. */
+  source?: string;
   bt: number;
   bx_gsm: number;
   by_gsm: number;
