@@ -1,8 +1,8 @@
 {
   "schema": "aurora-data-release/1",
-  "dataRelease": "data-2026.12.30",
-  "dataCommit": "99c75eacf20145efd6f33f3ba018775ef142693c",
-  "createdAt": "2026-12-28T18:30:55.752Z",
+  "dataRelease": "data-2026.12.31",
+  "dataCommit": "a1b9b1a3c1468bf0c9d9010cfb5a0ccfe0a7163a",
+  "createdAt": "2026-12-28T20:46:59.807Z",
   "core": [
     {
       "pwaPath": "src/lib/auroral-oval.ts",
@@ -148,903 +148,903 @@
     },
     {
       "pwaPath": "public/data/storms/2023-01-04.json",
-      "bytes": 29963,
-      "sha256": "e371f96f2f8810977a43b6d97204c22ecc8bcdc0f532954abee44d83a6d3caff"
+      "bytes": 30134,
+      "sha256": "b5f690cbf3f352cebe8068256e24a39e406d27eb5b7c55f2fd6e64d372cb4bed"
     },
     {
       "pwaPath": "public/data/storms/2023-01-15-00.json",
-      "bytes": 30640,
-      "sha256": "9bbb668ce9b6e83200f51db5176a413a2b0524b73299517b07ecdb03f01f36dc"
+      "bytes": 30911,
+      "sha256": "7b0fcd24a65356e0bf019b2f8fa244a5fbd69be17f47b13a19034c58c5e20dd2"
     },
     {
       "pwaPath": "public/data/storms/2023-02-15.json",
-      "bytes": 31122,
-      "sha256": "87fa8a4b0e6dff0bcd1ece5af5e3bc77e766819efd87c623a09e006ae52aeffd"
+      "bytes": 31407,
+      "sha256": "452582516d4077dfc32c0cf680b80dfb7c8025b5328b723800922d9ccf21ea6d"
     },
     {
       "pwaPath": "public/data/storms/2023-02-16.json",
-      "bytes": 31709,
-      "sha256": "46765fd3b1ab3cf88590be44e280afee9d4e51cd04c6139cd0e13188e36feaed"
+      "bytes": 32037,
+      "sha256": "8a6c41f5488b648f13b023b515398719a4d84a5fb4c66fdfd04ce3d2f3fa95b8"
     },
     {
       "pwaPath": "public/data/storms/2023-02-26.json",
-      "bytes": 55297,
-      "sha256": "c9cd84a5c9934518a05c6d3a76ec37835a85212927cce5ab0db5aa52163d824b"
+      "bytes": 56118,
+      "sha256": "f8cd85169298e3cf925505df88386368cdaaf4d567a44b79afb9e954292e7c3b"
     },
     {
       "pwaPath": "public/data/storms/2023-03-15-03.json",
-      "bytes": 31579,
-      "sha256": "d69aa1adef5da9d17b06477909f2b34c323d0150c840dc87b0332122e206bd17"
+      "bytes": 31873,
+      "sha256": "30d4ad221d2674daaeacbf47f677691b79b0b1a59b04a3e847d51aca8d922992"
     },
     {
       "pwaPath": "public/data/storms/2023-03-15-21.json",
-      "bytes": 31018,
-      "sha256": "c43de19bdcb2da66857c99dff0f7db8f28d3f0941a0bf6a3447ab38eb1cbec24"
+      "bytes": 31269,
+      "sha256": "3122b009da14509fcd4bdd76d6460fce803de0532b435ce71f43ebab3ec49c22"
     },
     {
       "pwaPath": "public/data/storms/2023-03-23.json",
-      "bytes": 54646,
-      "sha256": "51e9eefd3ebcc601abfbc3e0486b5f76974e9ba1e82f7075f2019aa5ddc9fff4"
+      "bytes": 55314,
+      "sha256": "006b561811fac4769f20a3e8fcdda051bcde30b14fe8bc802f1aad176702cfea"
     },
     {
       "pwaPath": "public/data/storms/2023-03-30.json",
-      "bytes": 32289,
-      "sha256": "afea0df042354a5d955b248910e6fd4e3c136dac986dbe2faf5d7ecdffe8101c"
+      "bytes": 32630,
+      "sha256": "a26c5d992fe3d6f1ad45fa47812763adec98916896d1bbd7573fb76ef42e8149"
     },
     {
       "pwaPath": "public/data/storms/2023-04-18.json",
-      "bytes": 29593,
-      "sha256": "c2694f2cebf4f1a90053b7a297c6bcfefda996547702a42cd31bd661920d2ec9"
+      "bytes": 29785,
+      "sha256": "1141131fbcc7e157ba479f84ffba54f9a5aa2a6a31bd202b488532138116191c"
     },
     {
       "pwaPath": "public/data/storms/2023-04-23.json",
-      "bytes": 46460,
-      "sha256": "94d2328753cd6a3101cdc1b8cf1093ed814cdfc4d7587f76cf6f6bb10d82b154"
+      "bytes": 47056,
+      "sha256": "1f3b1153449bba76bc8242496f2cb75cd0267add515df8c1fa79b651647eec54"
     },
     {
       "pwaPath": "public/data/storms/2023-05-06.json",
-      "bytes": 34549,
-      "sha256": "59d1f428c8a0a343ad424289cf5191f5de645dcaad191695d382ef9afb37fb4d"
+      "bytes": 34754,
+      "sha256": "afdd298b6442a2497e55eee218db44e5fb60abb62fd8eba1024bb48ee176cf01"
     },
     {
       "pwaPath": "public/data/storms/2023-05-10.json",
-      "bytes": 36744,
-      "sha256": "564ae2985e239184c04a0be56dbe2f34ab92640d9990d02812e015cf71bdeb03"
+      "bytes": 36953,
+      "sha256": "73b2304dd72b9870317ced56e90d2ca56541300991ae73122712f5ebfe683005"
     },
     {
       "pwaPath": "public/data/storms/2023-05-12.json",
-      "bytes": 30319,
-      "sha256": "42c7d01f9d39046ab44654031481ca08e853885d7f2e266a25c144e4a4ceab01"
+      "bytes": 30511,
+      "sha256": "a3d12268a277279fc1dbbabb88ddda68cb038f3f69a73e150a4e101995379ec6"
     },
     {
       "pwaPath": "public/data/storms/2023-05-20.json",
-      "bytes": 37275,
-      "sha256": "0af3c0f474bfac9d9b3713a1eef27101608b529e7aa858c362e93120e072bef7"
+      "bytes": 37548,
+      "sha256": "4758694e2474a7675040a8596562c7cd5e6b138855c926db499d721169b8b92f"
     },
     {
       "pwaPath": "public/data/storms/2023-05-21.json",
-      "bytes": 35782,
-      "sha256": "03df4a46dd50d9f5cb3414b93dda6ddd3eca5c8c035609f4db43e23a0939b8dc"
+      "bytes": 36110,
+      "sha256": "3e1eb6dd57d321a72a51cc1fc9aea7526fb1e8e4387baef64b1bcaf2ce9be9fe"
     },
     {
       "pwaPath": "public/data/storms/2023-06-15.json",
-      "bytes": 44126,
-      "sha256": "3ca9f0b9b760e428c4448453f61e827d3e716cd60d70f3898c05d8950aa3999f"
+      "bytes": 44607,
+      "sha256": "5d82eaf376f38aa9655f55fe0393ca4401ca2faa6f96ed7627273e2f3ab1e4c0"
     },
     {
       "pwaPath": "public/data/storms/2023-06-25.json",
-      "bytes": 31178,
-      "sha256": "004883f331b3bbbfb6b5200b8960d89dc60b243553ed6ca014a4ebed94ecee9e"
+      "bytes": 31400,
+      "sha256": "6eaab4e49542b7d1bc906ba1e3f538012da76f7ad981c6720352df71ba8321b9"
     },
     {
       "pwaPath": "public/data/storms/2023-07-14.json",
-      "bytes": 30026,
-      "sha256": "8be86f648420f3fa085969c62afc03134d966e8892f8508b9e0141f1550a68dd"
+      "bytes": 30214,
+      "sha256": "f9c0b1b57957a3e29389055b2f720ecfd9bb13733dfeedcb0ba226569b844b1d"
     },
     {
       "pwaPath": "public/data/storms/2023-07-17.json",
-      "bytes": 31665,
-      "sha256": "f172f8d1fbacb3279a433aefbf290d4e330a35d0f2b94c31fe1b3dee29bdcfb8"
+      "bytes": 32005,
+      "sha256": "4671e16ac587d82e313a7940c7da1563d4cd8dcb36c2b2d7d0788d2170a208cb"
     },
     {
       "pwaPath": "public/data/storms/2023-07-26.json",
-      "bytes": 31588,
-      "sha256": "cfcd2c715e1b593150556a15d4cbe73bfc6d5b5df7c7cc674257e1df0b38812e"
+      "bytes": 31895,
+      "sha256": "5ace1abfa2af4da653aea2418885dafa8492239604818f8a83a416ead8c6b4ba"
     },
     {
       "pwaPath": "public/data/storms/2023-08-05.json",
-      "bytes": 36545,
-      "sha256": "ae256e6ed044b686c56dce7aa23ab59e68cc7f1c583711e7304199f972530fb9"
+      "bytes": 36818,
+      "sha256": "b9c73011aa36f5d5eaa0b9e226eb78829d40d5552960387d01f7d860d6623054"
     },
     {
       "pwaPath": "public/data/storms/2023-09-02.json",
-      "bytes": 44870,
-      "sha256": "65f016050e73a922c0be9e909cd2181058d35e3afd69da939c075d28355cef2c"
+      "bytes": 45457,
+      "sha256": "1c7a225fd355c4c52afc222c9d9858c946243f7318786a78cc7ccdbe9150e1ce"
     },
     {
       "pwaPath": "public/data/storms/2023-09-18.json",
-      "bytes": 51578,
-      "sha256": "2830d8c0b24b8bb162d4c2291bf9b7232e1d5c9298a6cf76b64238ea972806bf"
+      "bytes": 52335,
+      "sha256": "b794fe4771648035e6aec82c65a1fe1eb5cb3cbb8b6edf64da487ed0273bc625"
     },
     {
       "pwaPath": "public/data/storms/2023-09-24.json",
-      "bytes": 36622,
-      "sha256": "765ae8513f486afc004247fb47db17f084b79fe22637cb027269eee142fa5b76"
+      "bytes": 36818,
+      "sha256": "1402ce7df9c949516bb5e2cab8c4ee45dc3ea62e2accba41eaba6d6a17cc1770"
     },
     {
       "pwaPath": "public/data/storms/2023-09-26.json",
-      "bytes": 35372,
-      "sha256": "e5eeed896c6f521445cc78797a5c4ba4382efeb86e57d0312d3fce0860c4ca16"
+      "bytes": 35764,
+      "sha256": "9fa2fd3da5441b446473adb1d56d0bb6983baaae795f3b45b2e780ff9a9fcec3"
     },
     {
       "pwaPath": "public/data/storms/2023-10-05.json",
-      "bytes": 30260,
-      "sha256": "40479d26328c7e5ad309e7096d9b78a2b9df48f945fbb9d06a7b0254195e3398"
+      "bytes": 30431,
+      "sha256": "8b515d7a8f357e740ecd69596f79cc0f12af74dead15cc16b124d3409900656c"
     },
     {
       "pwaPath": "public/data/storms/2023-10-21.json",
-      "bytes": 33085,
-      "sha256": "458c8086c88f9b07db905099fa4700728961f3e2bf87d7933bf96b3e1e648642"
+      "bytes": 33358,
+      "sha256": "0de1650f1733be9e20483f730a109196b956b7ee651a5f42e8710c11ee210115"
     },
     {
       "pwaPath": "public/data/storms/2023-10-26.json",
-      "bytes": 31164,
-      "sha256": "ca2f9cc0d5f14c4e02cb733db9fb4978adb7bbdc6bd64df53cd830ddd49cd2ec"
+      "bytes": 31424,
+      "sha256": "a7d7dba024631d459654c7760c73f1618c9ba9505523b7f7fc57f3b51b9b31fd"
     },
     {
       "pwaPath": "public/data/storms/2023-10-29.json",
-      "bytes": 32216,
-      "sha256": "a6db0880a62e7e51edcab94141b83915df9b49f86bb43ea5b068c3f9716c06e6"
+      "bytes": 32642,
+      "sha256": "d3b0bfa88101df32f1ecfd9d320ea08858daa455c5c9a58de57eb8a591df3872"
     },
     {
       "pwaPath": "public/data/storms/2023-11-04.json",
-      "bytes": 30763,
-      "sha256": "b318a14c33aa2fd38e93afa8de9c162bdc588a0233831fc4b977dfe1d91fdca2"
+      "bytes": 30984,
+      "sha256": "948ae6507f8b36a3962911a2ec459b414c841941fb50d6994bac1400f7d44368"
     },
     {
       "pwaPath": "public/data/storms/2023-11-05.json",
-      "bytes": 57897,
-      "sha256": "c52bfb171b8c121b3d47fdc255f040b22e152c8ae1cbb7fa29748b5e14097217"
+      "bytes": 58497,
+      "sha256": "5fbf2f74fed8d279245f8b84428ef5be29989e45b8c6955447d8bcca4967c8ba"
     },
     {
       "pwaPath": "public/data/storms/2023-11-13.json",
-      "bytes": 29888,
-      "sha256": "c99dcaed5ded5fde39b032b03add584aa26fa12c24623afc7273a56d55f7eafb"
+      "bytes": 30042,
+      "sha256": "3a2713b37483e1a7c60c88bb6a087fa610f23cf35843dd55a01f1c8ee1970501"
     },
     {
       "pwaPath": "public/data/storms/2023-11-22.json",
-      "bytes": 33711,
-      "sha256": "13e7c4ea79bd9101b8cf733a08868c0213300131caaf1aaf9c83697d1b498482"
+      "bytes": 34086,
+      "sha256": "c2fe246f741cdd504e14f48fbec836bcb4376bf1e783c223608f8cde2677adec"
     },
     {
       "pwaPath": "public/data/storms/2023-11-25.json",
-      "bytes": 37584,
-      "sha256": "f7d1c59f78193f66b9ac90b72502095ccf528374a713edb93ec0f3ed367c3cbf"
+      "bytes": 37993,
+      "sha256": "ff5acf9e8337cf28774fd1a24eef7d7ab5794acee90d9e1d113f9d1dfe186eb7"
     },
     {
       "pwaPath": "public/data/storms/2023-12-01.json",
-      "bytes": 41290,
-      "sha256": "93cdac237f546c5f45edaebffe49c4e87921642bc51edd3ca721d40bba44b94f"
+      "bytes": 41614,
+      "sha256": "1a0cd16dcb8005d32775059ec2e17530c26d3fb44e8c8990a35e4b2ca6ceea60"
     },
     {
       "pwaPath": "public/data/storms/2024-03-03.json",
-      "bytes": 35011,
-      "sha256": "4a18ce3452a5cdeedc8cec83e0b72617fd71d68616a1fedd10b4b3e09d3d3439"
+      "bytes": 35216,
+      "sha256": "3d22acaed3962b52e35640f6154253840725e4196b928f31bc1dbddb9ed114b9"
     },
     {
       "pwaPath": "public/data/storms/2024-03-21.json",
-      "bytes": 31644,
-      "sha256": "68103046db5d71ca60f4fa17a134a210d70ac8ee5e045a5298e18ec62c429332"
+      "bytes": 31900,
+      "sha256": "e9af1dd2e34a9e66221481872a6892e3e9ab9d7fd4bc29157d759951aa575e85"
     },
     {
       "pwaPath": "public/data/storms/2024-03-23-03.json",
-      "bytes": 31235,
-      "sha256": "30adc64dcb2fe2535ddd1703bdfb49bbb3cb41c254fcb74f5d9184eb538b33c8"
+      "bytes": 31491,
+      "sha256": "4ceac6e4828c5ea068883198a9dae6adb9f5cde5a016eb6362b37bf1c4e70e44"
     },
     {
       "pwaPath": "public/data/storms/2024-03-23-18.json",
-      "bytes": 34311,
-      "sha256": "72dc674a2f710926b23ec1650836edf6123bc8b11eb9e289482c727eea231fdb"
+      "bytes": 34741,
+      "sha256": "fbbf3daf879436efd4b37e4ac9af633a1777d8ec9961ca9f3e0c93f141017d8c"
     },
     {
       "pwaPath": "public/data/storms/2024-03-24.json",
-      "bytes": 42194,
-      "sha256": "94c721f1503828f3e81c37fadf475e94e0b641a2756e59370be09aa8c3703c7a"
+      "bytes": 42658,
+      "sha256": "846a8f0ca333bdee62f1873f0d296fce4b5c8503f3cc815ccc9b1f1a8e17c828"
     },
     {
       "pwaPath": "public/data/storms/2024-04-16.json",
-      "bytes": 35164,
-      "sha256": "3fdde9ae9b8ac19981d8680da9b24c873c34f6e15e60eb642dce7dd3672e1a68"
+      "bytes": 35335,
+      "sha256": "9ea91847ae2a5fe73b9f8da62df75ace93da2fca0ffd9870576fc8e6c1d90792"
     },
     {
       "pwaPath": "public/data/storms/2024-04-19.json",
-      "bytes": 39477,
-      "sha256": "a00458b558d89629c5a3b1daea58b65a1f78703a7af22fbe66ab1d1c54e9c23e"
+      "bytes": 39801,
+      "sha256": "7b552e334e14def1fae229126e03ffb9ecb043d4bfaa786f4138e5f0855b5b5c"
     },
     {
       "pwaPath": "public/data/storms/2024-04-26.json",
-      "bytes": 30950,
-      "sha256": "013d723da229b835715ba1ec921f18ae35a8d249821a1f1be0d8b684bcac2af2"
+      "bytes": 31070,
+      "sha256": "72ab6494eea661b7751b82531b77fb9345cb88329f54901825a102a7a52b69e4"
     },
     {
       "pwaPath": "public/data/storms/2024-05-02.json",
-      "bytes": 35453,
-      "sha256": "7bf7e947db29e7dd28cbe30e5127c87ca5bbba8e1825c91a32abd26b1f8bcfa5"
+      "bytes": 35743,
+      "sha256": "d9522eff8af02e8c4e694f5bf6c3e189e7bd9515240ba056df94e6d88acc1a9d"
     },
     {
       "pwaPath": "public/data/storms/2024-05-06.json",
-      "bytes": 30543,
-      "sha256": "bf4386d8c683101add33ac183e6df8e216317b6fb08b3d12f6290e63bb258865"
+      "bytes": 30714,
+      "sha256": "fca4b81608538fa90ed9bac43ef2cc2fa25af757046451f90a7cebaab9f04ceb"
     },
     {
       "pwaPath": "public/data/storms/2024-05-10.json",
-      "bytes": 58070,
-      "sha256": "98f53f9718f9fad32b436a6e7149c8e0174766ca121d7b822f5ff52ee4907ea2"
+      "bytes": 58989,
+      "sha256": "23d3795c0ca53e0cb1617a8ff1f79192da06be79038a5fb5f68a15b9b6d5b6df"
     },
     {
       "pwaPath": "public/data/storms/2024-05-12.json",
-      "bytes": 35139,
-      "sha256": "05cb1c44141168be764a4c6821e8eac092d49db85f58bdb743c8b7e72d679128"
+      "bytes": 35512,
+      "sha256": "7b6c953387f17fb9792bed0402381f4d3af6711cd3e4034945dd2fdb1632f7c3"
     },
     {
       "pwaPath": "public/data/storms/2024-05-16.json",
-      "bytes": 32421,
-      "sha256": "1f9d53889fc59ac7c929371335fb5b72692be449d1690e0e0b869d18d0dfe343"
+      "bytes": 32592,
+      "sha256": "28d67c3aa21f50d19cf0804d558510045d842a8165f8bb81ec760ac364da0a2d"
     },
     {
       "pwaPath": "public/data/storms/2024-05-17.json",
-      "bytes": 35298,
-      "sha256": "1d2048ca702410df47f7bd1e170985232186eca94aea85f944c1f0cba24ecf42"
+      "bytes": 35571,
+      "sha256": "1af49086d0f9ef10d173640053c4929161466db9576c82f2479ae6fbf5e29d91"
     },
     {
       "pwaPath": "public/data/storms/2024-06-07.json",
-      "bytes": 38546,
-      "sha256": "5d1fbb63289274fabc958daf12c5ff33970c9f6d27e62d4112474b25233c5379"
+      "bytes": 38734,
+      "sha256": "4388aef2e567fcb9a2653b3796316f69c616f1831952bf1d52af037feff1b250"
     },
     {
       "pwaPath": "public/data/storms/2024-06-15.json",
-      "bytes": 31067,
-      "sha256": "b5d8028ec7bd24ea71e567ad197939a6fa410a9c0591b515bb2101ac6c5b905f"
+      "bytes": 31238,
+      "sha256": "42f000074658016e8aae6e49f2f26372dcbb04dd7c12b8d7e2ee738a5a2ad32b"
     },
     {
       "pwaPath": "public/data/storms/2024-06-28.json",
-      "bytes": 37859,
-      "sha256": "b67b777f9442bdd2942d9c1c7c27711c955a8991b1f98b6fa1ed7126b778a898"
+      "bytes": 38255,
+      "sha256": "4caacc5fa24eabadb08b237bc3fddb2b6112dc7b06684c94a701274606b3ef40"
     },
     {
       "pwaPath": "public/data/storms/2024-07-26.json",
-      "bytes": 31213,
-      "sha256": "663927564ded301006b9464d03b8e30d414ceb86cc8fcbe96865335b3fc02062"
+      "bytes": 31503,
+      "sha256": "4f4fe29abb78a3fcadc509412c5d21ed6c2ab26d4d78ce6ad69756618af9fce4"
     },
     {
       "pwaPath": "public/data/storms/2024-07-30.json",
-      "bytes": 31143,
-      "sha256": "b88014d8c1b002a349198d37f9baa6418d89510c0b3a3ad6023ecb371922c1b6"
+      "bytes": 31348,
+      "sha256": "5b7fb1c254a3ed3b2de14f891d8cf060ab9201b4ca2265b3b47c7375d13e67de"
     },
     {
       "pwaPath": "public/data/storms/2024-07-31.json",
-      "bytes": 34128,
-      "sha256": "048dcaa73f16a9554b5d1cb5286dd9d4b0d74e2197631f5a8c250abe33904bc2"
+      "bytes": 34354,
+      "sha256": "cb803109caaf2df3749f5a471f8cccf3adcc854adb365c64f31c5c43ebab7fe3"
     },
     {
       "pwaPath": "public/data/storms/2024-08-04.json",
-      "bytes": 34150,
-      "sha256": "044ee9cbdc8be2c3be28716dc52fbb35ac916929d28f7d4757511360a9447047"
+      "bytes": 34508,
+      "sha256": "0f5f3358422d642cf56fbf72af718a809972f37afd4f42a99586b37a61e13c86"
     },
     {
       "pwaPath": "public/data/storms/2024-08-11.json",
-      "bytes": 57870,
-      "sha256": "9aa60e5acb54dcc72bb477719987664d4351e4d3c49a943a11620d7d2a24af5e"
+      "bytes": 58364,
+      "sha256": "b8f9199b10615cdd4fc141d4d7d17d3d60d9645f02c2433aee6d594133830b53"
     },
     {
       "pwaPath": "public/data/storms/2024-08-17.json",
-      "bytes": 34693,
-      "sha256": "7e812cefe62e433740c8a472612549ccdce7ead95565ae27acbf3d0b68b63174"
+      "bytes": 34864,
+      "sha256": "bdbe20fd4a892b894bf034e20318eb9ac9ee321d74f596c49efb55cb77207c34"
     },
     {
       "pwaPath": "public/data/storms/2024-08-28.json",
-      "bytes": 35861,
-      "sha256": "bc6c25061beb33460ab9d4e03b50abc4d20e82fdf22ea57ba265116b6b2f3e3c"
+      "bytes": 36100,
+      "sha256": "987c4cb2697a6b9807fd92fbb007b70319d9213ca91795bec48ec95b7a1a5750"
     },
     {
       "pwaPath": "public/data/storms/2024-08-30.json",
-      "bytes": 35345,
-      "sha256": "6e4110f7ed3ce2b8dfab31bbd3be751badecaac58353b6654e0404a87aa9127d"
+      "bytes": 35635,
+      "sha256": "3f6a988e862e6f00d8b5700f778232eea7455a6a94a6b81a91fa97d275df1c2e"
     },
     {
       "pwaPath": "public/data/storms/2024-08-31.json",
-      "bytes": 31806,
-      "sha256": "c75b781624c426eff866829f5dd53f5b8e7bfe51ffe23a8c3d226345bb48a458"
+      "bytes": 32134,
+      "sha256": "eea859f8e9358343e7278d06a91bef351345ac537224c4fbc76b360caa21165a"
     },
     {
       "pwaPath": "public/data/storms/2024-09-12.json",
-      "bytes": 44285,
-      "sha256": "69786d7e68fb1b091ec44c23bef813f0f008fb9481cad1e22ec5fb8f96b3c53f"
+      "bytes": 44711,
+      "sha256": "5d2f310121684d491f85cafaa2d60f66648d9deeae27bbe5236a92bf90108518"
     },
     {
       "pwaPath": "public/data/storms/2024-09-13.json",
-      "bytes": 31901,
-      "sha256": "2fc9f5df406b8e3cb11601bf70f90139cfead21f61cce7597f9365d54622c4cb"
+      "bytes": 32216,
+      "sha256": "91d7167c2b3adecd9e83ac7ea16817463dbd7b438b41752d81b89800be497db2"
     },
     {
       "pwaPath": "public/data/storms/2024-09-17.json",
-      "bytes": 40567,
-      "sha256": "1e0e82f7464ab79021dbb31561d1eb90599bdfb868980d59da56cea6465ae215"
+      "bytes": 41048,
+      "sha256": "a762ae8e4563a7552b73f731e02994f628cb22b3b526bc3c2bc997f17e66e769"
     },
     {
       "pwaPath": "public/data/storms/2024-09-25.json",
-      "bytes": 39653,
-      "sha256": "ff3e569929040f0cd59c17241412428ae24fdeba1f509774c3d31a74d0176bc9"
+      "bytes": 40164,
+      "sha256": "97a8af6025df5a59f2c380a7d5e2a653261ef6e0b279891b756c805495ba3a46"
     },
     {
       "pwaPath": "public/data/storms/2024-10-06.json",
-      "bytes": 55253,
-      "sha256": "89f7af40649556eae063e75553057c92b8d8462c55f9f68e7257dbe4f086740c"
+      "bytes": 55917,
+      "sha256": "b6195549e0fe134d15fec31845beb3a1333c7b232cb36cf185cae1641f16bf23"
     },
     {
       "pwaPath": "public/data/storms/2024-10-10.json",
-      "bytes": 46944,
-      "sha256": "ff10a82eb98571cc4ef92f0fc2eccb120076ef7c2f75a66a15f0d8b61646930a"
+      "bytes": 47603,
+      "sha256": "a6ed55462d15e9a7be03cefb8db7d1eb490366d781446ba5033f08d60b7e9a7d"
     },
     {
       "pwaPath": "public/data/storms/2024-10-12.json",
-      "bytes": 30727,
-      "sha256": "2616999dabf30e4505b26888e5fdddb0902a065492ac313b4df98003d3afea13"
+      "bytes": 31020,
+      "sha256": "6dc1d5be7446aede41abcea2648e81f7cda87246c0269e65ff5810e449179f0d"
     },
     {
       "pwaPath": "public/data/storms/2024-10-19.json",
-      "bytes": 34018,
-      "sha256": "408f38f10d4d05a653c8af2b6ecc1878a424de8ed274f734aa0a9577c9663d0f"
+      "bytes": 34393,
+      "sha256": "30a966d9cae72648ef5b5d12c13ca956d9327513764b007029de99f06c86c486"
     },
     {
       "pwaPath": "public/data/storms/2024-10-28.json",
-      "bytes": 31028,
-      "sha256": "4454970fe56883de50f05635615d2d66c5eeb6c7b9254b38e12fd8a332512ebf"
+      "bytes": 31284,
+      "sha256": "f593e2d7306ce42077175d17c9d0f6e404fc769bab62ea2e3911b8ece5337469"
     },
     {
       "pwaPath": "public/data/storms/2024-11-09.json",
-      "bytes": 34667,
-      "sha256": "a719e1ecd6834a80467eec7b3340f6582dbde4a5860c30ab4b9d7880d1495e62"
+      "bytes": 34974,
+      "sha256": "8776ab88fa9ed66dc38710ed163acc06d873ec64c51263e0f478212e6613388b"
     },
     {
       "pwaPath": "public/data/storms/2024-11-10.json",
-      "bytes": 31664,
-      "sha256": "cd6dc1ce9bf0d5a654ed2a91fcfd94b3c61180aff14a9d89d36961f10240ccd5"
+      "bytes": 31903,
+      "sha256": "826d66bf8b5db991929b86c0ec384a2ea6290a4ca5b42bb15a5fa0dd81497cc4"
     },
     {
       "pwaPath": "public/data/storms/2024-12-17.json",
-      "bytes": 32688,
-      "sha256": "32e300be767d5838abcb8972e863e62dcc0c0ea141ce8ad1b0a224e7fef1e89b"
+      "bytes": 32952,
+      "sha256": "4147aebd6cdccc356b3c186c8b57e1f7c81b93327937c9e9bd9b52e0c41c766f"
     },
     {
       "pwaPath": "public/data/storms/2025-01-01.json",
-      "bytes": 42568,
-      "sha256": "c5bce0da620ef5c17bf53ef5c58935641fd0d8b954110d6985f8f1e8d4452aea"
+      "bytes": 43130,
+      "sha256": "2ac53d0c0ab18feb9362f7ea30ddec7b47128644e0707c58626e08cabd0024ae"
     },
     {
       "pwaPath": "public/data/storms/2025-01-02.json",
-      "bytes": 31809,
-      "sha256": "7aaebce4e2bf35b82ac11043eb6097cc5c44aaa21c7eace4d31b73f4df710978"
+      "bytes": 32267,
+      "sha256": "22fe1951fbcde99867e198cab7d166095e105e6aa53e6f7b7a423ca12859b7e0"
     },
     {
       "pwaPath": "public/data/storms/2025-01-04.json",
-      "bytes": 41317,
-      "sha256": "7860ff506f077d0354c5daa42a004f79384d05516c2a03cdb887e8a765ff6a38"
+      "bytes": 41726,
+      "sha256": "19cdd7ad8e0788ca3f491cc639145d93116714283e97483286dc6e18789f8d4f"
     },
     {
       "pwaPath": "public/data/storms/2025-02-09.json",
-      "bytes": 36065,
-      "sha256": "2fb4235c60569dc7b99589dccc12c653822e4e41985473f754121e95cf66e247"
+      "bytes": 36461,
+      "sha256": "c0993dc76d1d2d3a037c740fd20889a3ddfc8c80a951d3736f9576b113942659"
     },
     {
       "pwaPath": "public/data/storms/2025-02-14.json",
-      "bytes": 32352,
-      "sha256": "d3d778a409d30d85ee33ebb005ee8c5b034f47c32169326d48f0b68d7839b621"
+      "bytes": 32748,
+      "sha256": "5fb5eb39955eff9bedaf51b405928cc2fe20154f37ae0318c28ffe66a60dfb49"
     },
     {
       "pwaPath": "public/data/storms/2025-02-15.json",
-      "bytes": 40862,
-      "sha256": "f82f1f915e4b066e32d7a29661721259253895ecd25df697a3ae2dc0764c5c8e"
+      "bytes": 41360,
+      "sha256": "9289ed55563116fce1fcfa3d345b316ec5ffc03c0075fe51b0e084f6d815f39f"
     },
     {
       "pwaPath": "public/data/storms/2025-02-19.json",
-      "bytes": 30790,
-      "sha256": "f3e7674f1910109c912d58296b98f8213206d8e5275dbfd79a8c0bb41326aa4b"
+      "bytes": 31016,
+      "sha256": "ad83d6b88cf80b903d01521a77e86e134aebab211bdf13bcfe8c4ddc80f408a8"
     },
     {
       "pwaPath": "public/data/storms/2025-02-24.json",
-      "bytes": 30074,
-      "sha256": "adeddc652820511c33132d64e5ce90f449acb5b6008969a997c508b076297d4f"
+      "bytes": 30194,
+      "sha256": "688df233981dc9a8a4244ba24be8d1a754f8c0052c55cb5a507ee3da1b710b5c"
     },
     {
       "pwaPath": "public/data/storms/2025-02-27.json",
-      "bytes": 30988,
-      "sha256": "97fb0f2c2c0f3909d90b497eab3dde0374fb7d34bef588d0f231a735fbb8dc50"
+      "bytes": 31379,
+      "sha256": "954f6bb92e3380f9c2119081db7dc6e138ef9f4bac85a1eb0a2b2fb9866084d3"
     },
     {
       "pwaPath": "public/data/storms/2025-02-28.json",
-      "bytes": 39830,
-      "sha256": "fa124845b8ea672e9034219fd57419ac13845cafb0b14d6ed1138e55cf1bc656"
+      "bytes": 40388,
+      "sha256": "7030390df1c2bf50c31306378f0f07f6dd13f834cf950a490e3d1ebe88485f79"
     },
     {
       "pwaPath": "public/data/storms/2025-03-08.json",
-      "bytes": 42245,
-      "sha256": "1482ab7a74a35ca3bdaa56f319c40d7442bd583edd2b035bc0f19eec5891525e"
+      "bytes": 42671,
+      "sha256": "4bc2ed7bc7f52b08d5c06b70f724eba34488ddd0a735701260e987d4b99a62ce"
     },
     {
       "pwaPath": "public/data/storms/2025-03-12.json",
-      "bytes": 56260,
-      "sha256": "502160c6ae0bec68a584b8cbf53b857132f961ca507d589285ccc665a5fe3318"
+      "bytes": 57077,
+      "sha256": "e6c1b475257bf5680464208225e24f441ad779afd3c709addc9eb677f24556ae"
     },
     {
       "pwaPath": "public/data/storms/2025-03-19.json",
-      "bytes": 30089,
-      "sha256": "e21332ddcba53025a0325e7c1f9833d0f200922eab015d17f6540bd0b09a6c2f"
+      "bytes": 30260,
+      "sha256": "798d61e7a76d2c66dafbc34d36dfab57a028df4c076e3c977db1fcec95637bf7"
     },
     {
       "pwaPath": "public/data/storms/2025-03-21.json",
-      "bytes": 38241,
-      "sha256": "a51220befaf2e1668ba841d904675699662ad4c59773066785a714e8acf145aa"
+      "bytes": 38722,
+      "sha256": "4befab4980ec41d39d236fb475a5b5246bca7e5be2121124fd706e6c2a373572"
     },
     {
       "pwaPath": "public/data/storms/2025-03-26.json",
-      "bytes": 50420,
-      "sha256": "bd1d53a5cb79d985fa8e823d5d23f112ee2eec67ec010076110adf7c91a0e36d"
+      "bytes": 51037,
+      "sha256": "f71338dc01c6c3fd844d8fb75c95cb2b69b14ecdface50a2224c8ea44cb519da"
     },
     {
       "pwaPath": "public/data/storms/2025-04-03.json",
-      "bytes": 32159,
-      "sha256": "2aa5990a1b7a40663dc2b891e26046c67c6a3febfe0d15d8a78de69cd443102b"
+      "bytes": 32551,
+      "sha256": "73b1f57450bdd043edd18ee96e85bd938afc4379f2ab1bddccc2b3b8b3c03f8b"
     },
     {
       "pwaPath": "public/data/storms/2025-04-04.json",
-      "bytes": 59017,
-      "sha256": "77487f3d910745ff32d79d97c38e2d8a5f78e60a323728f2fd4eb0c8f44d9b35"
+      "bytes": 60046,
+      "sha256": "3c6f711cd449c147fd42770f7b00cf886bbb97d194f41faa24c89e6269ee2ae6"
     },
     {
       "pwaPath": "public/data/storms/2025-04-09.json",
-      "bytes": 32324,
-      "sha256": "9509c51dcac7f0224461577feca19c27988171120820ffd19152e1f76062e09c"
+      "bytes": 32737,
+      "sha256": "8a253f312630d6e8df11ba1f141a74dbb7e35c9273f2ba490a533073492fc5c2"
     },
     {
       "pwaPath": "public/data/storms/2025-04-14.json",
-      "bytes": 31666,
-      "sha256": "a3dafe3300c87a4f5fabeba23cdca926e900d99a57ba6459d9fedd3751c5db7f"
+      "bytes": 31888,
+      "sha256": "a8bb37d8fe28b16a5be88a699e1a1a68720e5836722ee42b4e186751ca44c0a6"
     },
     {
       "pwaPath": "public/data/storms/2025-04-15.json",
-      "bytes": 52038,
-      "sha256": "2ce31441b437ebc0f981147f9534e4797509b953894e5e74c689669fcbc30390"
+      "bytes": 52468,
+      "sha256": "fd3daaab4d2832566a33734f98765cf5e6bcb463e68e7d42f7a5ec382a864a90"
     },
     {
       "pwaPath": "public/data/storms/2025-04-19.json",
-      "bytes": 33939,
-      "sha256": "c6a463a62e6bd803d4ea6b8394dded461326bfa2531830a0f0cbe78acd5f3aa8"
+      "bytes": 34267,
+      "sha256": "09e19bd8ecdb3cede7f57ed581a89a205c597d0253dc41ffec175befc1892218"
     },
     {
       "pwaPath": "public/data/storms/2025-04-21.json",
-      "bytes": 39141,
-      "sha256": "898bef1bcb328099d8592ed07325c28fac3eef406c3c1e5fc80a7552579dd7e8"
+      "bytes": 39482,
+      "sha256": "53cd9f5ce34ef94cfc48d0b3fecc1de430fd2bdda07be74608e1e77c55f4232f"
     },
     {
       "pwaPath": "public/data/storms/2025-05-01.json",
-      "bytes": 59763,
-      "sha256": "6d55b6a18891f1e64151dbb287f3781150adb9fc35d2520964b2ad344da5ec0f"
+      "bytes": 60597,
+      "sha256": "d9c35cbc89716d410482c334f5dd6801942c811c40aaddafe64cfa250eb2dcb4"
     },
     {
       "pwaPath": "public/data/storms/2025-05-04.json",
-      "bytes": 38530,
-      "sha256": "7a2c5e80ca4ae359a75b4a00a3d9fd424eca0db1bb63ede623187ca16160ac6f"
+      "bytes": 39111,
+      "sha256": "29c8b484e31871777e6682e862bc32ddd9fef119ea170238132dc3e76bf18421"
     },
     {
       "pwaPath": "public/data/storms/2025-05-05.json",
-      "bytes": 32751,
-      "sha256": "9b629345da22df8847d1a6e9ecdcaf0e60407a1708706e390206cfbc7f44801a"
+      "bytes": 33298,
+      "sha256": "faf7f5994045dda905275c63536162af4edc6a80227246e4c123d1cc464ff45a"
     },
     {
       "pwaPath": "public/data/storms/2025-05-09.json",
-      "bytes": 35082,
-      "sha256": "d266aba5fdc359f7648ff6cf57494ec7db57b4f96b552fa9937dd0d72d73c5b7"
+      "bytes": 35304,
+      "sha256": "d1226a8c8077f48e5fd46f2b69c7259598a73e723519bd3cf8df8ca556d26a19"
     },
     {
       "pwaPath": "public/data/storms/2025-05-11.json",
-      "bytes": 30918,
-      "sha256": "d0f3d8b196466c3cd845a765556bb736d96918413568d7892c1cd960957fdbe6"
+      "bytes": 31072,
+      "sha256": "6569e925628dfdae01ddac1d3facc2595c4ceb962c9922f1af140ef8287707b7"
     },
     {
       "pwaPath": "public/data/storms/2025-05-17.json",
-      "bytes": 40325,
-      "sha256": "4bab3f1b376c669043380c5f99b1cb32a626bf5352f76d192dfe7aafd630f066"
+      "bytes": 40751,
+      "sha256": "bb8c2da4140f85996626301ef6e3418df5007d31fd7b23d4720d8dba404d06fd"
     },
     {
       "pwaPath": "public/data/storms/2025-05-18.json",
-      "bytes": 31688,
-      "sha256": "944a024cc41694837cbf2db4bad1f2b2e8e99d09fce9ea9fbb58dd8cefb85259"
+      "bytes": 32087,
+      "sha256": "c136c677a3996eb90fe1134e17b9c024d49a16940211b7e3a5138bc393a38209"
     },
     {
       "pwaPath": "public/data/storms/2025-05-29.json",
-      "bytes": 47690,
-      "sha256": "74aedee7f670bb5c63ff3df0a3745c5002453316e003ebc4dcf57e7893d20e9a"
+      "bytes": 48434,
+      "sha256": "8e2e59f0ca244f40caf8d4e4a75a01935b0d36efc4afedbef8de2b2a9eb8a3c2"
     },
     {
       "pwaPath": "public/data/storms/2025-05-30.json",
-      "bytes": 32645,
-      "sha256": "789f5a02bf8f1a329a47150f0ce2daa149b3ec2abd2b03272414af048d990343"
+      "bytes": 33155,
+      "sha256": "738b8f35761228dd25211b7d7653bc11560a6107592c2257aee7da98963af2e9"
     },
     {
       "pwaPath": "public/data/storms/2025-06-01.json",
-      "bytes": 77745,
-      "sha256": "74dcb10da0c72f23fc1f88102ffefd706b9018d4b3986aea525536bd530b2558"
+      "bytes": 78978,
+      "sha256": "8c5b6b6a6a56461521b394fd732c19704208df3cfda6d22b6d987fcf351bb2e9"
     },
     {
       "pwaPath": "public/data/storms/2025-06-04.json",
-      "bytes": 33888,
-      "sha256": "579d1baf5f561bb42042e118f76ba459d93c7d41fee730e44edae7c262fa396e"
+      "bytes": 34288,
+      "sha256": "54a38d6ac84cb23a82ce0be9bf915cfa85d001d4d4dbf10083100c4ff9aecb2f"
     },
     {
       "pwaPath": "public/data/storms/2025-06-11.json",
-      "bytes": 34406,
-      "sha256": "dac91769338b4e92b81e542d932556215f46531fe9d81621117a81d6b31c2dd2"
+      "bytes": 34823,
+      "sha256": "7414660d1d40c488f2485d09669bb5d9f826a0acb3995bd28dd323f981ad0e9c"
     },
     {
       "pwaPath": "public/data/storms/2025-06-12.json",
-      "bytes": 56125,
-      "sha256": "6ddc28ff50a87bd6f14896989cced5a35c224c9b9f0328fde27f86897e879ded"
+      "bytes": 57047,
+      "sha256": "d43ae4d6b8f5e4539bd8e7d807b6387fdb92c4f657cc34079253f1b78dfa0beb"
     },
     {
       "pwaPath": "public/data/storms/2025-06-26.json",
-      "bytes": 34394,
-      "sha256": "633cf38f153513b6482ad5dd6ac412047d52c9e8603a423858775db6e366206e"
+      "bytes": 34845,
+      "sha256": "8d9e8288e4010c4c9b50b45067bb364305f70b3fd00bffca72e916b32a933871"
     },
     {
       "pwaPath": "public/data/storms/2025-07-06-03.json",
-      "bytes": 32207,
-      "sha256": "beda18a55a3c2d437861b3dbbf957a0404a687265fb5efeb24560ed939068fd7"
+      "bytes": 32539,
+      "sha256": "5ac87a730b80861958c11dc33f61bba58200d8dd777d12c0b97c6ed352c93e2c"
     },
     {
       "pwaPath": "public/data/storms/2025-07-06-21.json",
-      "bytes": 33692,
-      "sha256": "155e5a93829b7b401b1088bcb526c277c1e7151c7a9e115415e965942312d79d"
+      "bytes": 33986,
+      "sha256": "22c9ddeed2b959f0632f5728b6b8fe7dc70565b80b6ee80ef1ba27c64e72533f"
     },
     {
       "pwaPath": "public/data/storms/2025-07-15.json",
-      "bytes": 31277,
-      "sha256": "433595e5692a1d89d2a206cb66b6de6d2d2bc48c152e4ee8c829613f112eac09"
+      "bytes": 31656,
+      "sha256": "f24b150ade374e7ab03e3f006690aca03035b73edfde06b96d571182d90d93bd"
     },
     {
       "pwaPath": "public/data/storms/2025-07-16.json",
-      "bytes": 31082,
-      "sha256": "0b5f7a742bb94a6bddb7da1bbc22f07a9a0b0cc8b29c7d2129a88da03371a8a8"
+      "bytes": 31372,
+      "sha256": "a744b5d8654ffe5381679620c87cd0338c60c87cff6b536834f835a30aa7f8f4"
     },
     {
       "pwaPath": "public/data/storms/2025-07-22.json",
-      "bytes": 41386,
-      "sha256": "5da6a6179bfb2ee7837cb833ee4b589b685350329bdbe6bd600be29550b8fb2e"
+      "bytes": 41727,
+      "sha256": "5a0db0d57c8191028cbe2e34ea00c6d18f1a52dd18046f9deeae1a7e4a8514c5"
     },
     {
       "pwaPath": "public/data/storms/2025-08-08.json",
-      "bytes": 50347,
-      "sha256": "2409934553bf3cce675b3fbc81c9eaef13d679a7c318cdfc92631804f6d0d830"
+      "bytes": 50892,
+      "sha256": "e0d8c4d9110cf2a5ab2b1adec4833abc4fdf214d2a8bfc4aaca65934a3ea94c3"
     },
     {
       "pwaPath": "public/data/storms/2025-08-19.json",
-      "bytes": 31243,
-      "sha256": "b7eb5b4ee3226c252899a5453f2dc5b6242bc013ef3f4e10934d4a6bf5b40245"
+      "bytes": 31482,
+      "sha256": "e24064fcee9f86a992d72b1bf48b6898a837ef47f67a04be18572067957e2ded"
     },
     {
       "pwaPath": "public/data/storms/2025-09-01.json",
-      "bytes": 33521,
-      "sha256": "9d84fd387d48dfa3289fc8006031431efaae71474715756804743d0f15611180"
+      "bytes": 33811,
+      "sha256": "a0cf60488d1634b6619af05d5792ed4948c58b76ccfccce6b9a3204eeedc7820"
     },
     {
       "pwaPath": "public/data/storms/2025-09-02.json",
-      "bytes": 32081,
-      "sha256": "e456f08194b7be163a067677502aec11f646773bbff36856bec1896465b3a57a"
+      "bytes": 32464,
+      "sha256": "d92ca1d1315026f6c4df45790214049cac437c298b03fab6c2c5be2eeecc8d19"
     },
     {
       "pwaPath": "public/data/storms/2025-09-06.json",
-      "bytes": 30652,
-      "sha256": "7f546e07ce721d12cb2602f0aba4ce818e146be47bbeabb83534bdfff6f90c43"
+      "bytes": 30963,
+      "sha256": "2b3f90efb2bca10db3c7f35bcbf32422b89b2662c23d98ad91582e03361581a8"
     },
     {
       "pwaPath": "public/data/storms/2025-09-09.json",
-      "bytes": 30611,
-      "sha256": "49ca6dfd507d5e6aeb858ee69bd669715a419c41cc5bfd228454a2b9165b4597"
+      "bytes": 30799,
+      "sha256": "ceefe59da57374dd0bb217131e8ee7e051bddc72147da23127cfb9548a598726"
     },
     {
       "pwaPath": "public/data/storms/2025-09-14.json",
-      "bytes": 42186,
-      "sha256": "450e6396fa56d421f2e27bca36ba00b57da8c87aeebeab047c2459bd308b3cd9"
+      "bytes": 42680,
+      "sha256": "93e977e0be85c0ccefe0b9309e6a765a2ad62b1c0c598a6b5575d82c19fbfd5d"
     },
     {
       "pwaPath": "public/data/storms/2025-09-29.json",
-      "bytes": 98559,
-      "sha256": "ecf08ee96ee067c8534569eaa0154d0778a77e032a6f01de27109d2a1cace7f6"
+      "bytes": 100107,
+      "sha256": "606c97f5221417ba8229dc0a8f3156906428417846ba5ff52418e79bc12a7086"
     },
     {
       "pwaPath": "public/data/storms/2025-10-12.json",
-      "bytes": 38326,
-      "sha256": "0a0a1d1b26228bb4ff80db004223d19a279664413d7106bcfca1791e8f452274"
+      "bytes": 38892,
+      "sha256": "901b44c2080c1cbefcd24acb51e168dbc8d85a464f0acdafe4f35f629d8ca92a"
     },
     {
       "pwaPath": "public/data/storms/2025-10-18.json",
-      "bytes": 43324,
-      "sha256": "37af38ac6eb801a8dcd68af95fb6ac6b81cd710cfc8a92a6d96e21c6f869f0ae"
+      "bytes": 43656,
+      "sha256": "6c8c68c45ba6e574d74222ed31136fb2e36c4acbc1285721c38ce1f147bd56d1"
     },
     {
       "pwaPath": "public/data/storms/2025-10-30.json",
-      "bytes": 45686,
-      "sha256": "3658db2a3d0795f8ccab679fa7a84fb1886a722cdcabb62d68f8d68805b3e1b3"
+      "bytes": 46524,
+      "sha256": "1ee7b8889c11f7895a76e38bd6eb836ae35e2239e1524585c4b55694df098101"
     },
     {
       "pwaPath": "public/data/storms/2025-11-05.json",
-      "bytes": 39249,
-      "sha256": "5de91f29f8f47a6a0dd21f4cb61dab9cfabb9bf24bf1c125eca41492bc1e73ea"
+      "bytes": 39794,
+      "sha256": "3164066e8f943808b5d87232f5404bb0e2fbf734adf9de9d5287762915bed7d0"
     },
     {
       "pwaPath": "public/data/storms/2025-11-06.json",
-      "bytes": 39233,
-      "sha256": "cb9ff39ffa3f954fd2933478a8627f655d5a7e73bef459658aa48a118212bec2"
+      "bytes": 39844,
+      "sha256": "ef5104e1e13b92ae90dfe39e59991cd0b9725789341d4a6b9d9d3d9dce45f0ee"
     },
     {
       "pwaPath": "public/data/storms/2025-11-08.json",
-      "bytes": 36392,
-      "sha256": "97baa1494dda6a10c0ae62faebf2d1f2638f3385f94301b1412c357d39d8c637"
+      "bytes": 36932,
+      "sha256": "d21cb1ff0958b8adbec7945ff3918ad300f81bda6ec13d169ae3a2a2bf91e3eb"
     },
     {
       "pwaPath": "public/data/storms/2025-11-12.json",
-      "bytes": 56805,
-      "sha256": "86625f21bb2cf381905fdd6e4f702851c87d3bb2f23f6cd0ed0a87f3eea3d8eb"
+      "bytes": 57554,
+      "sha256": "b46be80f212870d7e5697e5753e988ba3c4f032f8a65d31a9a0b94c9d35a2b73"
     },
     {
       "pwaPath": "public/data/storms/2025-11-24.json",
-      "bytes": 43135,
-      "sha256": "5d93fc0eb2be400feff8d0ec68dd16271b2bd8954b394618b70b8b0faeaf3f17"
+      "bytes": 43878,
+      "sha256": "8fd0b9c564fa6d1933376378f31a85f526c0888cd1e296887712098d65ece094"
     },
     {
       "pwaPath": "public/data/storms/2025-12-03.json",
-      "bytes": 40241,
-      "sha256": "65a90f405b13eb43253667451745922e25ed8fe6e19fbf15336fe9d52e696d3f"
+      "bytes": 40807,
+      "sha256": "fc654c092cb0797fa9c4d4dd9503588b5e8c1e1b51577a44348d08ed98d4ccda"
     },
     {
       "pwaPath": "public/data/storms/2025-12-10.json",
-      "bytes": 35775,
-      "sha256": "274536092f54796b5a73e2c4ea0e39e1bd14814c9ca0c9c4bb7ef5ce2efda3ff"
+      "bytes": 36031,
+      "sha256": "9af71f80d56688e7e4a945e13695bbd9e352a8572ca235d68d31d57edf7389e0"
     },
     {
       "pwaPath": "public/data/storms/2025-12-11.json",
-      "bytes": 32451,
-      "sha256": "8a714b057e00c896c1bc4e65841f0b40b09d91612068b66c2379a4f81712cb7b"
+      "bytes": 32819,
+      "sha256": "0502c5fa243acf8e0a80b0ce27e02fd2cc3749dbe3aa109050d8b47143d1007e"
     },
     {
       "pwaPath": "public/data/storms/2025-12-12.json",
-      "bytes": 36198,
-      "sha256": "9a4c4d8b682d4d72bb9c4b7c16544200e661fce7fb827409f2080913de77c1a3"
+      "bytes": 36577,
+      "sha256": "9bf5b0c6b2c132a32a258bc0bdd750dc310acc7afa5c2c6a0359463b3b543284"
     },
     {
       "pwaPath": "public/data/storms/2025-12-17.json",
-      "bytes": 30869,
-      "sha256": "84025815f52fca08795f45fef8ec9c38b795db1382fc394e2c6884a6dcf09bbc"
+      "bytes": 31197,
+      "sha256": "e19b9a142193dc2e090baf7b2693b73ce6d75d25ffcb449bbff42687126f30ac"
     },
     {
       "pwaPath": "public/data/storms/2025-12-21.json",
-      "bytes": 38386,
-      "sha256": "e16e6c93e33c61984d0ba9a9e0dc0ebdae38004f39cf768adbb0525107634689"
+      "bytes": 38982,
+      "sha256": "18467856fbb1c2a057730474435dc7334182b1b7bff0cc1c09717429a0e81998"
     },
     {
       "pwaPath": "public/data/storms/2025-12-22.json",
-      "bytes": 32571,
-      "sha256": "8e0e48d6e9383f9758dc7eace4e7751ce664dbcd06db026bbce249b025553438"
+      "bytes": 33212,
+      "sha256": "2d8ba0bf8ccf7b87201cd1e9638212fc46124798a4121c1d3defe44971f4c9c1"
     },
     {
       "pwaPath": "public/data/storms/2026-01-02.json",
-      "bytes": 30512,
-      "sha256": "f5be853e09fac4ca8f241eb4e6e51c4713573ab51dd33eeeb30a1a343475d126"
+      "bytes": 30763,
+      "sha256": "94d7b17cd7964f0ec167606410b42f448c6ef6a8613852916a6f5e8c7680544f"
     },
     {
       "pwaPath": "public/data/storms/2026-01-10.json",
-      "bytes": 38013,
-      "sha256": "df111af43c96a9e9dd20655dfa2c3ccf60026b7776a21480c5571e26e3d590ec"
+      "bytes": 38490,
+      "sha256": "a5336e2a56ff26aecadf1382f914a3957c11a2dd7626ad3638615edbf1c58415"
     },
     {
       "pwaPath": "public/data/storms/2026-01-11.json",
-      "bytes": 34176,
-      "sha256": "e9eb8c195cad7ac1be53598a5fb3fb26c5e0577ad7a30bd056e76391fb9e6ba7"
+      "bytes": 34635,
+      "sha256": "a7efa8c3f8652437235250044952849f61caa05f2aec1766ed79f36317f39b42"
     },
     {
       "pwaPath": "public/data/storms/2026-01-16.json",
-      "bytes": 38373,
-      "sha256": "90de937542ff69d34f9eee2c7a905f68e1382d759993377910b2500347c88e33"
+      "bytes": 38989,
+      "sha256": "d534688f7e1f6c5df659dbecd4da6a41fe91029db0368b44b061bd29afea5274"
     },
     {
       "pwaPath": "public/data/storms/2026-01-19.json",
-      "bytes": 61296,
-      "sha256": "27e4cd609a56cf6ee7123ad1bb0e6471ea6b5ddf89903c8edfbfba77deccfff2"
+      "bytes": 62448,
+      "sha256": "3dc28913639904a60c934e006d5a577c6a7b9e1988eb0e92ab03c1f20f3c395a"
     },
     {
       "pwaPath": "public/data/storms/2026-01-22.json",
-      "bytes": 31360,
-      "sha256": "f6728cd571b20eadf65de28cf706723310f87868779be768bf8d1dab2a0c3b13"
+      "bytes": 31658,
+      "sha256": "7479b79143f15409f5ff7ca2af27ab1e8bd97c41f71a331aeffc429ea586fcb5"
     },
     {
       "pwaPath": "public/data/storms/2026-01-28.json",
-      "bytes": 32352,
-      "sha256": "710a329cd8a2bbf9b8bcd683699fdf304f8daf5d86af69696da8655b04b59c4c"
+      "bytes": 32816,
+      "sha256": "1794b1dbd0a4decf9c957200cc792ee9b34a5b9b2f122aadde038e3e52129472"
     },
     {
       "pwaPath": "public/data/storms/2026-02-05.json",
-      "bytes": 30632,
-      "sha256": "25d58e790d211b796ea8791ee22fe6eb8cbfed47d155a4a7f88772fde27bd646"
+      "bytes": 30837,
+      "sha256": "19ee23c3a0872c33f7d0d7ce3b8e3f07ca0c09b7c4d11d1fded525ffc0158160"
     },
     {
       "pwaPath": "public/data/storms/2026-02-14.json",
-      "bytes": 34611,
-      "sha256": "1acbb8f981ca1a1a16ee69050876bea72493ff80792c3bd269c47ba2e143b4e7"
+      "bytes": 34871,
+      "sha256": "e59551ffab1484a4e9539939b4196bce4a28b241b162c1a0dee4c87d9418d24b"
     },
     {
       "pwaPath": "public/data/storms/2026-02-16.json",
-      "bytes": 31358,
-      "sha256": "1740c38d39280e20b09deb70d7546566494eec882ac58b53fd0d883b80acce96"
+      "bytes": 31699,
+      "sha256": "cbcde513f5a0bdbc6b2304fa9c618a14fccbea1a90993ff118754c4dbd9a2876"
     },
     {
       "pwaPath": "public/data/storms/2026-02-22-03.json",
-      "bytes": 34270,
-      "sha256": "87edc0216f5cfb461679221f96005f63492c41e0a2a108a9c446dec53803b261"
+      "bytes": 34730,
+      "sha256": "e25ba8b254e06ea82a69b7deaa6aaba5b062247f20c74988ebd27aca3f6c4f9c"
     },
     {
       "pwaPath": "public/data/storms/2026-02-22-21.json",
-      "bytes": 37449,
-      "sha256": "7c9f8165b41c1cfb3ee67c0867837b1fd9f37e4998b330650573bb3017e8dfe0"
+      "bytes": 38091,
+      "sha256": "22e5c65253e477fff39622955d8163fa418d88429905135ea414f282d1321eae"
     },
     {
       "pwaPath": "public/data/storms/2026-03-03.json",
-      "bytes": 30183,
-      "sha256": "19d6cc9f3dd1e2acdbd379ac212841e6bbb71108cca68ab18265244156905546"
+      "bytes": 30354,
+      "sha256": "8907418896d4874e9a47c729bbed7ac3cc2179f3de685dfb9fb52ccb52f69bb0"
     },
     {
       "pwaPath": "public/data/storms/2026-03-13.json",
-      "bytes": 41818,
-      "sha256": "33f70d7415fae11f194d72bf5adddca57b22c7465dd772a351bcdf5cffe4d642"
+      "bytes": 42299,
+      "sha256": "133741028c940d5279e7c4755e9ca99d45f8329db6855698f49f62afbbfcab45"
     },
     {
       "pwaPath": "public/data/storms/2026-03-20.json",
-      "bytes": 40053,
-      "sha256": "78050c69c58ec513cfe2985100d2d032c87662e4893a0ed1787bcd11672da996"
+      "bytes": 40411,
+      "sha256": "cb86cf424b10a29d55e9b1aef1ea2c44639e7051a6f746d81b3a88ea8100e2b5"
     },
     {
       "pwaPath": "public/data/storms/2026-03-22.json",
-      "bytes": 58752,
-      "sha256": "ea0afb9b12218ac3251360dcac976d7ad2122e337285e26b0a00d0794c021f85"
+      "bytes": 59666,
+      "sha256": "950925a13997253d79197a4b21d4cdff54ac82ffc7a32e268db2f122d4756aad"
     },
     {
       "pwaPath": "public/data/storms/2026-03-25.json",
-      "bytes": 30874,
-      "sha256": "ff1992d85aae5d99da5bc4d9575cf5a78b81a666a2da6ca761b44408a3c19510"
+      "bytes": 31142,
+      "sha256": "a6e0bac75fe24c9bb9469c86fa2ab4a9b8e47c383bc7bacd8b25ab4c07b80ea9"
     },
     {
       "pwaPath": "public/data/storms/2026-04-02.json",
-      "bytes": 59669,
-      "sha256": "cdd239a84dd415db5e32ffc0c5ce1958fccec2961efaf6a38004b496d30bcfe6"
+      "bytes": 60435,
+      "sha256": "bdad85dddf7b23ee8a313f756bcd2c79f189f03fe5d96bb4ca382070cd83cd35"
     },
     {
       "pwaPath": "public/data/storms/2026-04-18.json",
-      "bytes": 49273,
-      "sha256": "139310ffeb7ac313bfb34f45ced23bb77751e7c287ece054679822800cf9fdc9"
+      "bytes": 49665,
+      "sha256": "f9d9ada4ce1f951f04b0d266e4fb0bc364002444200ffd77ee2585fe60701a2b"
     },
     {
       "pwaPath": "public/data/storms/2026-04-20.json",
-      "bytes": 38510,
-      "sha256": "d9e45648629ff23651ed6cc36e5a230dc8da303eeb2e52c3fb1f3071f96c5d45"
+      "bytes": 38999,
+      "sha256": "3c4a5ddf80fa1d587c0cb93d9211bff8bd78bdc592b0d50b0d9a91a78b6b8cd0"
     },
     {
       "pwaPath": "public/data/storms/2026-04-30.json",
-      "bytes": 31511,
-      "sha256": "b837332978ca45997c046372527e8fb62c8cdcb2eaedcaf4750d3a957e0b7397"
+      "bytes": 31767,
+      "sha256": "40d89f50a1ef07c57043b8a3782100b8f9ab9ce931290659c22934786559832b"
     },
     {
       "pwaPath": "public/data/storms/2026-05-04.json",
-      "bytes": 34898,
-      "sha256": "be4e2482338908e740af8a2620d912f79ec4555665126e66ea01b52330e49def"
+      "bytes": 35137,
+      "sha256": "2435996eb572fc6945c6910b07a75f16a3064b6e5d74fcfd6e6653958aa0f675"
     },
     {
       "pwaPath": "public/data/storms/2026-05-15.json",
-      "bytes": 50648,
-      "sha256": "972b7eb4664a0a65f07d1b899ffe9edbedc3bd2a7f9565a21a8f7f8779e70264"
+      "bytes": 51244,
+      "sha256": "35bcc97239d0b2883f276941857f9835f72ddea9444230160a8640ef440a35ab"
     },
     {
       "pwaPath": "public/data/storms/2026-06-05.json",
-      "bytes": 39192,
-      "sha256": "494f890fe7dcab8612cbcd6b020f563c1db82eeb284a2358fdb6a3848ee1c5ea"
+      "bytes": 39516,
+      "sha256": "54a09413d5fc7b90a8f5243ad0c5bda84239357d3b2027204fd57caf21812ee2"
     },
     {
       "pwaPath": "public/data/storms/2026-06-11.json",
-      "bytes": 31187,
-      "sha256": "21502e97efcd81cd3872cae01fdb83481e467270e2e4f0f6df3d0fa97511fc98"
+      "bytes": 31409,
+      "sha256": "3ab968ac4685579649e8b426768083958845a5c714ddd7f2f86b31963684d4f6"
     },
     {
       "pwaPath": "public/data/storms/2026-06-25.json",
-      "bytes": 31525,
-      "sha256": "5a5aa34f6d41607f7fd186ffbdecfff2abd916f569ae0a42100766083984c6d8"
+      "bytes": 31815,
+      "sha256": "0a8080bfaef090548b1058c9275bff7709add07ad324966747a41effe9a85e7e"
     },
     {
       "pwaPath": "public/data/storms/2026-06-30.json",
-      "bytes": 31645,
-      "sha256": "cd4459f3926a01ebfd461b66838336cac15b27aad62ec6af514f29a7f6fef7ea"
+      "bytes": 31782,
+      "sha256": "dfb8df22d6f9abf77ed058b5f66fa5229b738ec952f8e060b99ff61455614701"
     },
     {
       "pwaPath": "public/data/storms/2026-07-04.json",
-      "bytes": 43319,
-      "sha256": "732a6b8548773ba1ca586ce20e72685e484778b5622bca4c6b7d9f23e83f3edb"
+      "bytes": 43779,
+      "sha256": "0f290c78d9f5f3679dcc4ed05393807f4b9fbabc14355a72a7f2d82b17a91e94"
     },
     {
       "pwaPath": "public/data/storms/2026-07-23.json",
-      "bytes": 32988,
-      "sha256": "45c2f12d93e36e5d5bd0ee1b3c09693add561d2d921c0b46f96d4186aef41e79"
+      "bytes": 33227,
+      "sha256": "33b402375e519d493e17ed51bf16cd3aaa4d2e4e48f1861a7981b87153ae690c"
     },
     {
       "pwaPath": "public/data/storms/2026-08-02.json",
-      "bytes": 30786,
-      "sha256": "11006c8d13b91b6db4ddd8d3cc0bd64d3ad860e34b0392519bbdb550fec599e4"
+      "bytes": 30991,
+      "sha256": "e1505ec6830b67958b51854393d773fc88a43ad5f87875e38f55fb8f2042a361"
     },
     {
       "pwaPath": "public/data/storms/2026-08-08.json",
-      "bytes": 34781,
-      "sha256": "21e081e4550d50744ea4fe9d240634a06d30ecca2c549d17ed5923c975abbcb1"
+      "bytes": 34969,
+      "sha256": "c5fa89114339c63e81a2a9762efe59a2e448b63019cb4f6128538924b4ab8373"
     },
     {
       "pwaPath": "public/data/storms/2026-08-18-03.json",
-      "bytes": 31398,
-      "sha256": "6a55075b3c48d8945079148940c6f896999831d054318ee5b4e315fa67b06868"
+      "bytes": 31683,
+      "sha256": "efc685f82fce5fb37ba6fb4125c0f9e5c527b301b4225a15793f1408d3159c94"
     },
     {
       "pwaPath": "public/data/storms/2026-08-18-18.json",
-      "bytes": 37591,
-      "sha256": "d3d57a40737ef78632e2da4819a93759a186d3705c4633ca2c36940c06aefdc0"
+      "bytes": 37923,
+      "sha256": "90399340313d2ab6cc62970dbc50a0140e50d60c4100d506f3b23eb5f4786fed"
     },
     {
       "pwaPath": "public/data/storms/2026-09-07.json",
-      "bytes": 37967,
-      "sha256": "fec3cf61af4059b4cebf0aae6d958d6e24671b6c88f2d8f3a17aa6793373d5d3"
+      "bytes": 38342,
+      "sha256": "1c6db951723fb1b89f1c127c2c31912a1ab65656552be94b273b2500b914ef82"
     },
     {
       "pwaPath": "public/data/storms/2026-10-04.json",
-      "bytes": 43582,
-      "sha256": "e80e103c45ff3a9b3e8f22225ba7adc17346e269722277420020d84fbb2770cb"
+      "bytes": 43991,
+      "sha256": "07c8f9240fece3212902a3403e0ccbf23a4ec970260d285df82e34fbfc32b90f"
     },
     {
       "pwaPath": "public/data/storms/2026-10-10.json",
-      "bytes": 35415,
-      "sha256": "78283634212720e0ab00e8bba35362ac496fe59f491ce1d9603bb500cf948e92"
+      "bytes": 35739,
+      "sha256": "b7f45733575e30c6ad9fe8b3d37ed2e5eba4503c60c493491e443ea457a3c9ad"
     },
     {
       "pwaPath": "public/data/storms/2026-10-21.json",
-      "bytes": 31833,
-      "sha256": "94020c10516c4c28964364c2f8fc911c0323fc003dca4c04d90e67cb43b9c73a"
+      "bytes": 32206,
+      "sha256": "f202861011baea465ff63842710a35dadfbf5d37f4b6451aa7f6635500c26c8a"
     },
     {
       "pwaPath": "public/data/storms/2026-10-31.json",
-      "bytes": 36430,
-      "sha256": "aca520da7cce2ce9dcd28fbacccc09ed840b23a20f4d191e225406633717ae89"
+      "bytes": 36822,
+      "sha256": "e29b4590404a5aa27a6cb6e5d6dc098417eb09bf50a1c831926a2e7473ee7547"
     },
     {
       "pwaPath": "public/data/storms/2026-11-07.json",
-      "bytes": 35713,
-      "sha256": "be80640ac63ce3dfda37901632cdc1e2a95095725a6b033a765ce4ff15f3250d"
+      "bytes": 36092,
+      "sha256": "6f1b692a2cb554e074d066d5c76f783c1ac1b281402759215d42e5a9736ca1de"
     },
     {
       "pwaPath": "public/data/storms/2026-11-19.json",
-      "bytes": 30766,
-      "sha256": "21ff6834faf894b91e5c020134ae635afc578adc51794fbacc2387e7baba819c"
+      "bytes": 30954,
+      "sha256": "9ce292ec7e63a0c62d3a66349359fd512bf49affe41c2888659fdf0563117561"
     },
     {
       "pwaPath": "public/data/storms/2026-11-28.json",
-      "bytes": 31956,
-      "sha256": "11505f5f0f53975c1b7653fbffa2bda018512021bcfb0301cb15b9cb3f3286de"
+      "bytes": 32348,
+      "sha256": "55b7aef704c4bd2f05da0f17338954950e33e73277d568bb8183bcd9f2ebd03a"
     },
     {
       "pwaPath": "public/data/storms/index.json",
-      "bytes": 111466,
-      "sha256": "013c69cae5c6c518165c52dc19ba03484666dd88bc8f562e0c4e96b62e0e52c6"
+      "bytes": 111474,
+      "sha256": "08b8bae0496e2606426f30cf33a1b9956a2ceeea8cdf7c032d290e0827f8890d"
     },
     {
       "pwaPath": "public/data/validation-ground-substorm.json",
