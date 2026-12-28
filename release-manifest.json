@@ -1,8 +1,8 @@
 {
   "schema": "aurora-data-release/1",
   "dataRelease": "data-2026.12.28",
-  "dataCommit": "70f0da8edd6533acabb9513e58ebbf0a7d35b03e",
-  "createdAt": "2026-12-28T16:39:20.625Z",
+  "dataCommit": "9d8bbec7d31dc316bd046a2ea0f84b562b285a29",
+  "createdAt": "2026-12-28T16:43:31.343Z",
   "core": [
     {
       "pwaPath": "src/lib/auroral-oval.ts",
