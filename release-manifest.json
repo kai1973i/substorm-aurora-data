@@ -1,8 +1,8 @@
 {
   "schema": "aurora-data-release/1",
-  "dataRelease": "data-2026.12.31",
-  "dataCommit": "a1b9b1a3c1468bf0c9d9010cfb5a0ccfe0a7163a",
-  "createdAt": "2026-12-28T20:46:59.807Z",
+  "dataRelease": "data-2027.01.01",
+  "dataCommit": "22708227d801a8a9f1e9a523592017212a7591c5",
+  "createdAt": "2026-12-28T21:12:44.380Z",
   "core": [
     {
       "pwaPath": "src/lib/auroral-oval.ts",
@@ -115,8 +115,8 @@
     {
       "pwaPath": "src/lib/substorm-onset.ts",
       "dataPath": "src/lib/substorm-onset.ts",
-      "bytes": 27029,
-      "sha256": "6e538ff75d9f53d189fbb7fb64dbfc29dc10f7a13abe6e685a246a509859be4f"
+      "bytes": 27051,
+      "sha256": "71aeca113ee294775115798827566bbdfdd266a07fe75afc14f29b8b697c36c5"
     },
     {
       "pwaPath": "src/lib/windmi.ts",
@@ -139,7 +139,7 @@
     {
       "pwaPath": "public/data/onset-holdout.json",
       "bytes": 23102,
-      "sha256": "1de5b7054b69300688fed8b1d1b71daf6fa168b38887fd1863daff80e6ce04ed"
+      "sha256": "ec18d7c21a4b7e547dfa031d131f2aea3e2012a33c4f32b4110a94ba2db3fe2e"
     },
     {
       "pwaPath": "public/data/places.json",

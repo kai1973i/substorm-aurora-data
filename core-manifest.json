@@ -112,8 +112,8 @@
     {
       "pwaPath": "src/lib/substorm-onset.ts",
       "dataPath": "src/lib/substorm-onset.ts",
-      "bytes": 27029,
-      "sha256": "6e538ff75d9f53d189fbb7fb64dbfc29dc10f7a13abe6e685a246a509859be4f"
+      "bytes": 27051,
+      "sha256": "71aeca113ee294775115798827566bbdfdd266a07fe75afc14f29b8b697c36c5"
     },
     {
       "pwaPath": "src/lib/windmi.ts",
