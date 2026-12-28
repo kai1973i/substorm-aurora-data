@@ -900,3 +900,4 @@
 {"bin":"2026-12-28T13:29:00.000Z","loggedAt":"2026-12-28T13:32:41.578Z","p":0.038981,"percent":3.9,"bz":-0.56,"v":408.1,"n":1.86,"delayMinutes":57,"modelVersion":"3.0.0"}
 {"bin":"2026-12-28T17:28:00.000Z","loggedAt":"2026-12-28T17:33:17.422Z","p":0.120094,"percent":12,"bz":-4.12,"v":395,"n":1.78,"delayMinutes":61,"source":"SOLAR1","fallbackUsed":false,"modelVersion":"3.0.0"}
 {"bin":"2026-12-28T17:44:00.000Z","loggedAt":"2026-12-28T17:47:45.829Z","p":0.09319,"percent":9.3,"bz":-2.06,"v":395.6,"n":2.26,"delayMinutes":60,"source":"SOLAR1","fallbackUsed":false,"modelVersion":"3.0.0"}
+{"bin":"2026-12-28T18:00:00.000Z","loggedAt":"2026-12-28T18:05:18.043Z","p":0.052863,"percent":5.3,"bz":0.71,"v":395.3,"n":2.26,"delayMinutes":61,"source":"SOLAR1","fallbackUsed":false,"modelVersion":"3.0.0"}
