@@ -6,8 +6,7 @@ der Live-Datenquellen. **Aktueller Stand:** Das Wahrscheinlichkeitsmodell hat Ve
 „Aktuelles Modell“). Das Oval wurde an allen 734 Tagen mit gültigen IMAGE-FUV-WIC-Grenzen
 geprüft (Abschnitt „Oval gegen IMAGE FUV WIC: alle verfügbaren Tage“). Die Live-Vorhersage wird
 im Betrieb protokolliert und täglich ausgewertet (Abschnitt „Operative Prüfung“). Die
-Quellenwahl der 5-Minuten-Pipeline (SOLAR-1 primär, ACE als Backup, nie gemischt) ist mit
-echten ACE-Daten und echten SOLAR-1-Archivdaten von NCEI vor dem Testfenster geprüft,
+Quellenwahl der 5-Minuten-Pipeline (SOLAR-1 primär, IMAP-Backup gekennzeichnet, ACE als letzter Rückfall; je Bin genau eine Quelle) ist mit echten ACE-Daten und echten SOLAR-1-Archivdaten von NCEI vor dem Testfenster geprüft (Stand vor der IMAP-Erweiterung vom 2026-12-28);
 einschließlich Prognose-Skill gegen AL-Onsets bei Quellenwechseln (Abschnitt „Quellenwahl der
 5-Minuten-Pipeline (Modell 3.0.0)“). Außerdem gibt es eine Ground-Substurmerkennung mit einem Ring aus Magnetometern auf einem Breitengrad
 (Abschnitt „Bodenbasierte Substurmerkennung mit einem Breitengrad-Ring“). Die Abschnitte zu
