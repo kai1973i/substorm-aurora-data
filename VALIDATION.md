@@ -1925,9 +1925,11 @@ SHA-256-Prüfsummen stehen in `live_models.json["files"]` und werden von
   standardmäßig von
   `https://raw.githubusercontent.com/kai1973i/substorm-aurora-data/onset-log/onset_history.json`
   (`NEXT_PUBLIC_ONSET_ARCHIVE_URL` überschreibt sie für Vorschauen). Ein Datensatz enthält nur
-  abgeleitete Werte: Ausgabezeit, Status, aktive Quelle, Datenalter, Qualitätsgates, sechs
-  kalibrierte Wahrscheinlichkeiten und fünf kompakte Eingabewerte – keine SuperMAG-Daten und
-  keine SWPC-Rohdaten. Lücken durch verpasste oder fehlgeschlagene Läufe bleiben Brüche
+  abgeleitete Werte: Ausgabezeit, Status, aktive Quelle, optionale Backup-Kennzeichen
+  (`imap`/`ace`), Datenalter, Qualitätsgates, sechs kalibrierte Wahrscheinlichkeiten und fünf
+  kompakte Eingabewerte – keine SuperMAG-Daten und keine SWPC-Rohdaten. Die Kennzeichen
+  markieren in Verlauf und Tabelle, wenn IMAP fehlende SOLAR-1-Minuten oder ACE als letzter
+  Rückfall geliefert hat; die App zeigt sie in Quellenzeile, Tooltip und Quellenband. Lücken durch verpasste oder fehlgeschlagene Läufe bleiben Brüche
   (> 45 min trennen Linien; keine Interpolation).
 
   Alternativ rechnet der Rückblick die letzten 6/12/24 h (24 h = 97 Punkte im

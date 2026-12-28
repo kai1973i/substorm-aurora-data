@@ -68,8 +68,12 @@ export interface OnsetArchiveRecord {
   t: string;
   /** Result status at issue time. */
   s: OnsetArchiveStatusKind;
-  /** Active SWPC source ("SOLAR1" or "ACE"); null if unavailable. */
+  /** Active SWPC source ("SOLAR1", "IMAP" or "ACE"); null if unavailable. */
   src: string | null;
+  /** True when IMAP supplied at least one input value at issue time (backup). */
+  imap?: boolean;
+  /** True when ACE supplied at least one input value at issue time (last backup). */
+  ace?: boolean;
   /** Data age of the newest observation at issue time, minutes rounded up. */
   age: number | null;
   /** [rawCoverage120, imfValidFrac120, plasmaValidFrac120, tailGapMinutes]. */
@@ -157,6 +161,8 @@ export function buildOnsetArchiveRecord(
     t: new Date(issueMs).toISOString(),
     s,
     src: status.source,
+    ...(status.imapBackupUsed ? { imap: true } : {}),
+    ...(status.aceBackupUsed ? { ace: true } : {}),
     age: status.dataAgeMinutes,
     q,
     p,
@@ -215,6 +221,14 @@ export function parseOnsetArchive(input: unknown): OnsetArchive {
       throw new Error(`${context}: Quelle ungültig.`);
     }
     const src = typeof item.src === "string" ? item.src : null;
+    if (item.imap !== undefined && typeof item.imap !== "boolean") {
+      throw new Error(`${context}: IMAP-Backup-Kennzeichen ungültig.`);
+    }
+    if (item.ace !== undefined && typeof item.ace !== "boolean") {
+      throw new Error(`${context}: ACE-Backup-Kennzeichen ungültig.`);
+    }
+    const imap = item.imap === true;
+    const ace = item.ace === true;
     if (
       item.age !== null &&
       item.age !== undefined &&
@@ -242,7 +256,17 @@ export function parseOnsetArchive(input: unknown): OnsetArchive {
     if (item.x !== null && item.x !== undefined) {
       x = readNullableNumbers(item.x, 5, `${context}.x`) as OnsetArchiveInputTuple;
     }
-    records.push({ t, s, src, age, q, p, x });
+    records.push({
+      t,
+      s,
+      src,
+      ...(imap ? { imap: true } : {}),
+      ...(ace ? { ace: true } : {}),
+      age,
+      q,
+      p,
+      x,
+    });
   }
   records.sort((a, b) => Date.parse(a.t) - Date.parse(b.t));
   return {

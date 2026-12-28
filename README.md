@@ -60,6 +60,7 @@ Sie sind veränderlich und werden von den Workflows auf `main` überschrieben. D
 
 - Onset-Archiv: `https://raw.githubusercontent.com/kai1973i/substorm-aurora-data/onset-log/onset_history.json`
 - Aktivitätsarchiv: `https://raw.githubusercontent.com/kai1973i/substorm-aurora-data/activity-log/activity_history.json`
+- Beide Archive enthalten optionale Backup-Kennzeichen `imap`/`ace`, wenn IMAP oder ACE bei der Ausgabe Lücken von SOLAR-1 gefüllt haben.
 - Live-Log: Branch `live-log`, Datei `live_predictions.jsonl` (nur Datenquelle, nicht direkt in der PWA)
 
 Die Konstanten in `src/lib/substorm-onset-archive.ts` und `src/lib/substorm-activity-archive.ts` zeigen auf dieses Daten-Repo.
