@@ -425,7 +425,7 @@ function findOnsets(times: number[], al: number[]): number[] {
   return onsets;
 }
 
-function calcAlMetrics(model: number[], obs: number[], from: number) {
+function calcAlMetrics(model: number[], obs: number[], times: number[], from: number) {
   let n = 0;
   let sumO = 0;
   let sumP = 0;
@@ -435,6 +435,8 @@ function calcAlMetrics(model: number[], obs: number[], from: number) {
   let sumErr2 = 0;
   let minObs = Infinity;
   let minModel = Infinity;
+  let minObsMs: number | null = null;
+  let minModelMs: number | null = null;
   for (let i = from; i < model.length; i++) {
     if (!Number.isFinite(obs[i]) || !Number.isFinite(model[i])) continue;
     n++;
@@ -444,10 +446,18 @@ function calcAlMetrics(model: number[], obs: number[], from: number) {
     sumPP += model[i] * model[i];
     sumOP += obs[i] * model[i];
     sumErr2 += (model[i] - obs[i]) ** 2;
-    minObs = Math.min(minObs, obs[i]);
-    minModel = Math.min(minModel, model[i]);
+    if (obs[i] < minObs) {
+      minObs = obs[i];
+      minObsMs = times[i];
+    }
+    if (model[i] < minModel) {
+      minModel = model[i];
+      minModelMs = times[i];
+    }
   }
-  if (n === 0) return { n: 0, arv: null, cor: null, rmse: null, minObs: null, minModel: null };
+  if (n === 0) {
+    return { n: 0, arv: null, cor: null, rmse: null, minObs: null, minModel: null, minObsMs: null, minModelMs: null };
+  }
   const meanObs = sumO / n;
   const meanModel = sumP / n;
   const varO = sumOO / n - meanObs * meanObs;
@@ -459,6 +469,8 @@ function calcAlMetrics(model: number[], obs: number[], from: number) {
     meanModel: round(meanModel, 1),
     minObs: round(minObs, 1),
     minModel: round(minModel, 1),
+    minObsMs,
+    minModelMs,
     arv: round(sumErr2 / (n * varO), 3),
     cor: round(cov / Math.sqrt(varO * varP), 3),
     rmse: round(Math.sqrt(sumErr2 / n), 1),
@@ -678,8 +690,9 @@ async function main() {
       if (t >= startMs - 2 * H && t <= endMs + 2 * H) dstMin = dstMin === null ? val : Math.min(dstMin, val);
     }
 
-    const kpInWindow = kpSeries.filter((x) => x.t >= startMs && x.t <= endMs);
-    const kpMax = Math.max(...kpInWindow.map((x) => x.kp), storm.kpMax);
+    // Use the merged storm slots only. The extended 24 h before / 21 h after
+    // window can overlap a neighbouring storm and would inflate the Kp maximum.
+    const kpMax = storm.kpMax;
 
     // ---- WINDMI ----
     const swSamples: SolarWindSample[] = gridTimes.map((t, i) => ({
@@ -705,7 +718,7 @@ async function main() {
       const idx = Math.round((sim.times[i] - gridTimes[0]) / STEP_MS);
       if (idx >= 0 && idx < nGrid) alModel[idx] = sim.alModel[i];
     }
-    const metricsAl = calcAlMetrics(alModel, alObs5, Math.min(SPINUP_STEPS, nGrid - 1));
+    const metricsAl = calcAlMetrics(alModel, alObs5, gridTimes, Math.min(SPINUP_STEPS, nGrid - 1));
     console.log("AL-Metriken (nach 12 h):", JSON.stringify(metricsAl));
     if (metricsAl.n < 50 || metricsAl.arv === null || metricsAl.cor === null) {
       const reason = "zu wenige bewertbare AL/Modell-Punkte";
@@ -754,8 +767,22 @@ async function main() {
     const metricsProb = probMetrics(probSamples, onsets, firstSampleT, lastSampleT);
     console.log("Wahrscheinlichkeitsmodell:", JSON.stringify(metricsProb));
 
-    // Onset events for the page (hit / miss)
+    // Onset events for the page (hit / miss). Use the same evaluable onset set
+    // as probMetrics: the full 60 min before the onset must lie between the
+    // first and last probability sample.
+    const minEvalOnsetT = probSamples.length ? firstSampleT + HORIZON_MS : Infinity;
+    const maxEvalOnsetT = probSamples.length ? lastSampleT + HORIZON_MS : -Infinity;
     const onsetEvents = onsets.map((T) => {
+      const evaluable = T >= minEvalOnsetT && T <= maxEvalOnsetT;
+      if (!evaluable) {
+        return {
+          time: T,
+          evaluable: false,
+          detected: false,
+          alertLeadMin: null,
+          maxProbBefore: null,
+        };
+      }
       let firstAlert: number | null = null;
       for (const s of probSamples) {
         if (s.t >= T - HORIZON_MS && s.t < T && s.p >= PRIMARY_THRESHOLD) {
@@ -769,6 +796,7 @@ async function main() {
       }
       return {
         time: T,
+        evaluable: true,
         detected: firstAlert !== null,
         alertLeadMin: firstAlert !== null ? round((T - firstAlert) / MIN, 1) : null,
         maxProbBefore: round(maxProbBefore, 3),

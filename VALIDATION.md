@@ -1638,8 +1638,10 @@ Kopf der App und im Tab „Prüfung“).
   AL-Varianz, Korrelation, RMSE, Minimum).
 - **Wahrscheinlichkeitsmodell 3.0.0:** unverändert für diese Gegenprobe, 10 Merkmale aus den
   jeweils letzten 4 h, 5-Minuten-Raster. Zielgröße: AL-Onset innerhalb der nächsten 60 min.
-  Alarm bei Wahrscheinlichkeit ≥ 0,5; Trefferquote auf Onset-Ebene (Alarm in den 60 min davor),
-  Fehlalarm-Episoden pro Tag, Alarmstunden, ROC-AUC, Brier-Score.
+  Alarm bei Wahrscheinlichkeit ≥ 0,5; Trefferquote auf Onset-Ebene (Alarm in den 60 min davor).
+  Auswertbar sind Onsets, deren 60-Minuten-Fenster vollständig zwischen erstem und letztem
+  Wahrscheinlichkeitswert im Sturmfenster liegt; nicht auswertbare Onsets stehen getrennt in
+  der Detailtabelle. Dazu Fehlalarm-Episoden pro Tag, Alarmstunden, ROC-AUC, Brier-Score.
 
 **Ergebnis nach Stufe (179 Stürme):**
 
