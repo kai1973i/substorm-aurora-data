@@ -2,20 +2,24 @@
  * Positive bay index (mid-latitude positive bays near local midnight).
  *
  * Independent, delayed confirmation of substorm onsets. It uses only ground
- * magnetometers at six INTERMAGNET observatories and feeds neither the
+ * magnetometers at INTERMAGNET observatories and feeds neither the
  * probabilistic model nor WINDMI nor the onset models.
  *
  * Method (see VALIDATION.md, "Positivbucht-Index"):
- * - Six observatories at middle latitudes: NGK, DOU, FRD, BOU, KAK, CNB.
+ * - Seven observatories at middle latitudes: NGK, DOU, FRD, BOU, KAK, CNB, HON.
+ *   HON (Honolulu) closes the Pacific gap; it was added after the offline check
+ *   before the locked test window.
  * - For each station and minute t: deltaX(t) = X(t) - median(X over
  *   [t-120 min, t-60 min]). At least 30 valid values are required; the
  *   60-minute lag keeps the positive bay itself out of the baseline.
- * - Night sector: local time 21-03 (UTC + longitude * 4 minutes, modulo 1440).
+ * - Night sector: local time 20-04 (UTC + longitude * 4 minutes, modulo 1440).
+ *   The wider sector was chosen after the offline check before the test window.
  * - Index(t) = maximum deltaX(t) over all stations in the night sector with a
  *   valid value. A station outside the night sector does not contribute.
  * - A positive bay event starts at a new crossing above 15 nT with a 30-minute
- *   refractory period. The crossing is a delayed confirmation (about 10-20
- *   minutes after an AL onset on average), not a forecast.
+ *   refractory period, when at least two night-sector stations are at or above
+ *   15 nT. The crossing is a delayed confirmation (about 10-20 minutes after an
+ *   AL onset on average), not a forecast.
  * - Live match (PWA "Daten & Modelle"): for each event, check whether the app had an
  *   onset forecast or a ground-substorm hint in the fixed window [event - 30 min,
  *   event] (UTC, inclusive). Only past or same-time hints count. Results are final
@@ -43,19 +47,26 @@ export const POSITIVE_BAY_STATIONS: PositiveBayStation[] = [
   { code: "BOU", name: "Boulder, USA", latitude: 40.14, longitude: -105.24 },
   { code: "KAK", name: "Kakioka, Japan", latitude: 36.23, longitude: 140.19 },
   { code: "CNB", name: "Canberra, Australien", latitude: -35.32, longitude: 149.37 },
+  { code: "HON", name: "Honolulu, USA", latitude: 21.32, longitude: -158.0 },
 ];
 
 export const POSITIVE_BAY_BASELINE_FROM_MIN = 120;
 export const POSITIVE_BAY_BASELINE_TO_MIN = 60;
 export const POSITIVE_BAY_MIN_BASELINE_VALUES = 30;
 export const POSITIVE_BAY_WINDOW_MINUTES = 360;
+/** Displayed chart history (24 h). */
+export const POSITIVE_BAY_CHART_MINUTES = 1440;
+/** Grid window for a 24 h chart: baseline lookback plus displayed history. */
+export const POSITIVE_BAY_LONG_WINDOW_MINUTES = POSITIVE_BAY_BASELINE_FROM_MIN + POSITIVE_BAY_CHART_MINUTES;
 export const POSITIVE_BAY_DISPLAY_MINUTES = 180;
 export const POSITIVE_BAY_THRESHOLD_NT = 15;
 export const POSITIVE_BAY_REFRACTORY_MINUTES = 30;
+/** Minimum number of night-sector stations at or above the threshold for an event. */
+export const POSITIVE_BAY_EVENT_MIN_STATIONS = 2;
 /** An event counts as active for this many minutes after its crossing. */
 export const POSITIVE_BAY_ACTIVE_MINUTES = 30;
-export const POSITIVE_BAY_NIGHT_START_HOUR = 21;
-export const POSITIVE_BAY_NIGHT_END_HOUR = 3;
+export const POSITIVE_BAY_NIGHT_START_HOUR = 20;
+export const POSITIVE_BAY_NIGHT_END_HOUR = 4;
 export const POSITIVE_BAY_MAX_ABS_DELTA_NT = 1000;
 /** Fixed hit window: a hint counts if its time is in [event - 30 min, event]. */
 export const POSITIVE_BAY_HINT_LOOKBACK_MINUTES = 30;
@@ -68,31 +79,37 @@ export const POSITIVE_BAY_VALIDATION = {
     period: "2026-05-01 bis 2026-10-31",
     alOnsets: 599,
     alOnsetsPerDay: 3.26,
-    pbiValidShare: 0.852,
+    pbiValidShare: 0.9768,
     thresholdNt: 15,
-    confirmedShare: 0.397,
-    controlMinuteShare: 0.0435,
-    minutePpv: 0.323,
-    eventsPerDay: 2.4,
-    eventMatchShare: 0.412,
-    unmatchedEventsPerDay: 1.41,
-    medianPeakNt: 14.7,
-    medianLagMinutes: 17,
+    minStations: 2,
+    nightSector: "20–04",
+    stations: 7,
+    confirmedShare: 0.4908,
+    controlMinuteShare: 0.0517,
+    minutePpv: 0.3052,
+    eventsPerDay: 1.48,
+    eventMatchShare: 0.4505,
+    unmatchedEventsPerDay: 0.82,
+    medianPeakNt: 17.0,
+    medianLagMinutes: 18,
   },
   mayOct2025: {
     period: "2025-05-01 bis 2025-10-31",
     alOnsets: 1040,
     alOnsetsPerDay: 5.65,
-    pbiValidShare: 0.847,
+    pbiValidShare: 0.9748,
     thresholdNt: 15,
-    confirmedShare: 0.441,
-    controlMinuteShare: 0.0724,
-    minutePpv: 0.364,
-    eventsPerDay: 3.92,
-    eventMatchShare: 0.47,
-    unmatchedEventsPerDay: 2.08,
-    medianPeakNt: 16.8,
-    medianLagMinutes: 15,
+    minStations: 2,
+    nightSector: "20–04",
+    stations: 7,
+    confirmedShare: 0.5087,
+    controlMinuteShare: 0.0833,
+    minutePpv: 0.3411,
+    eventsPerDay: 2.42,
+    eventMatchShare: 0.4843,
+    unmatchedEventsPerDay: 1.25,
+    medianPeakNt: 17.8,
+    medianLagMinutes: 18,
   },
 } as const;
 
@@ -119,14 +136,28 @@ export interface PositiveBayAnalysis {
   peakStation: (string | null)[];
   /** Number of night-sector stations with a valid deltaX at each minute. */
   stationCount: number[];
+  /** Number of night-sector stations with deltaX at or above the threshold at each minute. */
+  strongStationCount: number[];
   /** deltaX per station code. */
   delta: Record<string, (number | null)[]>;
   /** Positive bay event times in ms (new crossing, 30-min refractory). */
   events: number[];
+  /** Peak, strong-station count and night-sector count for each event. */
+  eventDetails: PositiveBayEventDetail[];
   /** Stations with at least one valid deltaX in the analysis window. */
   usedStations: string[];
   /** Index of the last minute with a valid index, or -1. */
   lastValidIndex: number;
+}
+
+export interface PositiveBayEventDetail {
+  time: number;
+  /** Index value at the event (maximum deltaX in the night sector). */
+  peakNt: number;
+  /** Night-sector stations at or above the threshold at the event. */
+  strongStations: number;
+  /** Night-sector stations with a valid value at the event. */
+  nightStations: number;
 }
 
 export interface PositiveBayState {
@@ -138,6 +169,8 @@ export interface PositiveBayState {
   ageMinutes: number | null;
   /** Night-sector stations with a valid value at the latest minute. */
   stationCountNow: number;
+  /** Night-sector stations at or above the threshold at the latest minute. */
+  strongStationCountNow: number;
   /** Events in the display window (last 3 hours). */
   recentEvents: number[];
   /** Last event at any time in the analysis window. */
@@ -157,10 +190,35 @@ export function localMinutesOfDay(longitude: number, timeMs: number): number {
   return ((shifted % 1440) + 1440) % 1440;
 }
 
-/** True if local time at the station longitude is 21:00-03:00. */
+/** True if local time at the station longitude is in the night sector. */
 export function isNightSector(longitude: number, timeMs: number): boolean {
   const hour = localMinutesOfDay(longitude, timeMs) / 60;
   return hour >= POSITIVE_BAY_NIGHT_START_HOUR || hour < POSITIVE_BAY_NIGHT_END_HOUR;
+}
+
+/** Stations currently in the night sector (local time). */
+export function nightSectorStations(timeMs: number): PositiveBayStation[] {
+  return POSITIVE_BAY_STATIONS.filter((s) => isNightSector(s.longitude, timeMs));
+}
+
+/**
+ * Start of the next night sector for a station. Returns the current minute if
+ * the station is already in the night sector.
+ */
+export function nextNightSectorStartMs(longitude: number, timeMs: number): number {
+  const minuteStart = Math.floor(timeMs / MINUTE_MS) * MINUTE_MS;
+  if (isNightSector(longitude, timeMs)) return minuteStart;
+  const local = localMinutesOfDay(longitude, minuteStart);
+  const startMin = POSITIVE_BAY_NIGHT_START_HOUR * 60;
+  const endMin = POSITIVE_BAY_NIGHT_END_HOUR * 60;
+  let delta: number;
+  if (startMin > endMin) {
+    // Night wraps over midnight; outside the night sector means endMin <= local < startMin.
+    delta = local < startMin ? startMin - local : 1440 - local + startMin;
+  } else {
+    delta = local < startMin ? startMin - local : 1440 - local + startMin;
+  }
+  return minuteStart + delta * MINUTE_MS;
 }
 
 function medianSorted(sorted: number[]): number {
@@ -200,15 +258,22 @@ export function detectPositiveBayEvents(
   values: (number | null)[],
   threshold = POSITIVE_BAY_THRESHOLD_NT,
   refractoryMinutes = POSITIVE_BAY_REFRACTORY_MINUTES,
+  strongCounts?: number[],
+  minStations = POSITIVE_BAY_EVENT_MIN_STATIONS,
 ): number[] {
   const events: number[] = [];
   let lastEvent: number | null = null;
   const n = Math.min(times.length, values.length);
-  for (let i = 0; i < n; i++) {
+  const qualifies = (i: number) => {
     const v = values[i];
-    if (v === null || !Number.isFinite(v) || v < threshold) continue;
-    const prev = i > 0 ? values[i - 1] : null;
-    const prevAbove = prev !== null && Number.isFinite(prev) && prev >= threshold;
+    if (v === null || !Number.isFinite(v) || v < threshold) return false;
+    if (!strongCounts) return true;
+    const c = strongCounts[i];
+    return Number.isFinite(c) && c >= minStations;
+  };
+  for (let i = 0; i < n; i++) {
+    if (!qualifies(i)) continue;
+    const prevAbove = i > 0 && qualifies(i - 1);
     if (prevAbove) continue;
     const t = times[i];
     if (lastEvent !== null && t - lastEvent < refractoryMinutes * MINUTE_MS) continue;
@@ -279,11 +344,13 @@ export function analyzePositiveBay(
   const index: (number | null)[] = new Array(minutes).fill(null);
   const peakStation: (string | null)[] = new Array(minutes).fill(null);
   const stationCount: number[] = new Array(minutes).fill(0);
+  const strongStationCount: number[] = new Array(minutes).fill(0);
 
   for (let i = 0; i < minutes; i++) {
     let max: number | null = null;
     let peak: string | null = null;
     let count = 0;
+    let strong = 0;
     for (const meta of POSITIVE_BAY_STATIONS) {
       if (!isNightSector(meta.longitude, times[i])) continue;
       const d = delta[meta.code];
@@ -291,6 +358,7 @@ export function analyzePositiveBay(
       const v = d[i];
       if (v === null) continue;
       count++;
+      if (v >= POSITIVE_BAY_THRESHOLD_NT) strong++;
       if (max === null || v > max) {
         max = v;
         peak = meta.code;
@@ -300,6 +368,7 @@ export function analyzePositiveBay(
       index[i] = max;
       peakStation[i] = peak;
       stationCount[i] = count;
+      strongStationCount[i] = strong;
     }
   }
 
@@ -311,6 +380,24 @@ export function analyzePositiveBay(
     }
   }
 
+  const events = detectPositiveBayEvents(
+    times,
+    index,
+    POSITIVE_BAY_THRESHOLD_NT,
+    POSITIVE_BAY_REFRACTORY_MINUTES,
+    strongStationCount,
+    POSITIVE_BAY_EVENT_MIN_STATIONS,
+  );
+  const eventDetails: PositiveBayEventDetail[] = events.map((time) => {
+    const idx = Math.round((time - startMs) / MINUTE_MS);
+    return {
+      time,
+      peakNt: index[idx] ?? POSITIVE_BAY_THRESHOLD_NT,
+      strongStations: strongStationCount[idx] ?? 0,
+      nightStations: stationCount[idx] ?? 0,
+    };
+  });
+
   return {
     startMs,
     endMs: gridEnd,
@@ -318,8 +405,10 @@ export function analyzePositiveBay(
     index,
     peakStation,
     stationCount,
+    strongStationCount,
     delta,
-    events: detectPositiveBayEvents(times, index),
+    events,
+    eventDetails,
     usedStations,
     lastValidIndex,
   };
@@ -346,6 +435,7 @@ export function positiveBayState(analysis: PositiveBayAnalysis, nowMs: number): 
     peakStation: i >= 0 ? analysis.peakStation[i] : null,
     ageMinutes: indexTime !== null ? (nowMs - indexTime) / MINUTE_MS : null,
     stationCountNow: i >= 0 ? analysis.stationCount[i] : 0,
+    strongStationCountNow: i >= 0 ? analysis.strongStationCount[i] : 0,
     recentEvents,
     lastEvent,
     eventAgeMinutes,
@@ -517,14 +607,19 @@ async function fetchPositiveBayStation(
 
 /**
  * Fetch the last windowMinutes (default POSITIVE_BAY_WINDOW_MINUTES) of 1-min X for
- * all six stations. A longer window serves the UTC day count of the live match.
+ * all seven stations. A longer window serves the 24-hour chart and the UTC day
+ * count of the live match. codes limits the request to selected stations (for
+ * retrying only failed stations).
  */
 export async function fetchPositiveBay(
   nowMs = Date.now(),
   windowMinutes = POSITIVE_BAY_WINDOW_MINUTES,
+  codes?: string[],
 ): Promise<PositiveBayData> {
+  const wanted = codes ? new Set(codes) : null;
+  const stations = POSITIVE_BAY_STATIONS.filter((s) => !wanted || wanted.has(s.code));
   const results = await Promise.allSettled(
-    POSITIVE_BAY_STATIONS.map((s) => fetchPositiveBayStation(s, nowMs, windowMinutes)),
+    stations.map((s) => fetchPositiveBayStation(s, nowMs, windowMinutes)),
   );
   const series: PositiveBayStationSeries[] = [];
   const failed: { code: string; message: string }[] = [];
@@ -532,7 +627,7 @@ export async function fetchPositiveBay(
     if (r.status === "fulfilled") series.push(r.value);
     else {
       failed.push({
-        code: POSITIVE_BAY_STATIONS[i].code,
+        code: stations[i].code,
         message: r.reason instanceof Error ? r.reason.message : "Fehler",
       });
     }

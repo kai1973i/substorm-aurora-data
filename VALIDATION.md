@@ -1592,24 +1592,32 @@ in das Wahrscheinlichkeitsmodell, WINDMI oder die Onset-Modelle ein.
 | BOU | Boulder, USA | 40,14° N | 105,24° W |
 | KAK | Kakioka, Japan | 36,23° N | 140,19° O |
 | CNB | Canberra, Australien | 35,32° S | 149,37° O |
+| HON | Honolulu, USA | 21,32° N | 158,00° W |
 
 Die Daten sind vorläufig. Die Nutzung ist nur nicht-kommerziell und mit Quellenangabe für
-INTERMAGNET und die Observatorien zulässig (CC BY-NC 4.0).
+INTERMAGNET und die Observatorien zulässig (CC BY-NC 4.0). PPT (Papeete, 17,57° S, 149,60° W)
+wurde als weitere Südpazifik-Station mitgeprüft, hat aber derzeit keine aktuellen Live-Daten
+(Stand 2026-12-09) und ist deshalb nicht im Live-Netz.
 
 **Methode (kausal, `src/lib/positive-bay.ts`):**
 
 - Pro Station und Minute t: ΔX(t) = X(t) − Median(X über [t − 120 min, t − 60 min]).
   Mindestens 30 gültige Werte; |ΔX| über 1000 nT gilt als ungültig. Der Abstand von 60 min
   hält die Positivbucht aus der Basislinie heraus. X ist die Nordkomponente (xyzf).
-- Nachtsektor: lokale mittlere Sonnenzeit 21–03 Uhr, berechnet aus Länge und UTC
-  (UTC + Länge · 4 min, Modulo 1440; westliche Längen mit korrektem Vorzeichen).
+- Nachtsektor: lokale mittlere Sonnenzeit 20–04 Uhr, berechnet aus Länge und UTC
+  (UTC + Länge · 4 min, Modulo 1440; westliche Längen mit korrektem Vorzeichen). Der weitere
+  Sektor wurde nach der Offline-Prüfung vor dem Testfenster gewählt (Daten unten).
 - Index(t) = größtes ΔX(t) über alle Stationen im Nachtsektor mit gültigem Wert. Stationen
   außerhalb des Nachtsektors tragen nicht bei. Fehlende oder verspätete Stationen fallen aus.
-- Ereignis: neuer Anstieg über 15 nT mit 30 min Sperrzeit. Bleibt der Index über der Schwelle,
+- Ereignis: neuer Anstieg über 15 nT mit 30 min Sperrzeit, wenn mindestens 2 Stationen im
+  Nachtsektor gleichzeitig bei mindestens 15 nT liegen. Bleibt der Index über der Schwelle,
   startet das kein neues Ereignis. Als aktiv gilt ein Ereignis 30 min nach dem Überschreiten oder
   ein aktueller Index von mindestens 15 nT.
-- Live-Anzeige: 6-Stunden-Fenster, Index-Kurve über 3 h, Status, Liste der Ereignisse und ΔX je
-  Station. Aktualisierung alle 2 Minuten. Kein Prognosemodell.
+- Live-Anzeige: 26-Stunden-Fenster, Index-Kurve über 24 h, Status, Liste der Ereignisse mit
+  Spitze und Stationszahl, ΔX je Station mit Nachtsektor-Zeit und lokale 7-Tage-Historie
+  (localStorage, Schlüssel `substorm-positive-bay-v1`). Zeigt der Status „keine Station im
+  Nachtsektor“, ist die Lücke kein Datenausfall. Aktualisierung alle 2 Minuten; nur
+  fehlgeschlagene Stationen werden einmal erneut abgerufen. Kein Prognosemodell.
 
 **Daten und Prüfung:**
 
@@ -1617,44 +1625,67 @@ INTERMAGNET und die Observatorien zulässig (CC BY-NC 4.0).
 - Zeitraum 2 (Kontrolle): 01.05.2025–31.10.2025 (184 Tage, 1040 AL-Onsets, 5,65/Tag).
 - Beide Zeiträume liegen vollständig vor dem gesperrten Testfenster ab 2026-11-01; alle Zeilen
   mit Zeitstempel ab 2026-11-01T00:00:00Z wurden abgewiesen. Echte Abrufe über BGS GIN/HAPI,
-  Rohdaten nur lokal unter `/tmp/pbi-check` (nicht im Repository).
-- AL: WDC Kyoto `min_ae` (versionCode 0, Echtzeit), Onset-Regeln nach Newell & Gjerloev wie in
+  Rohdaten nur lokal unter `/tmp/pbi-data` (nicht im Repository).
+- AL: WDC Kyoto `min_ae` (HAPI, 1-min), Onset-Regeln nach Newell & Gjerloev wie in
   `scripts/validate-live-source.mts` (Abfall > 15/30/45 nT in 1/2/3 min, mittlerer Abfall > 100 nT
   in den folgenden 26 min, 30 min Sperrzeit).
 - Ein AL-Onset gilt als bestätigt, wenn der Index im Fenster [Onset − 5 min, Onset + 25 min]
   mindestens 15 nT erreicht. Kontrollminuten sind alle gültigen Minuten außerhalb der Vereinigung
   dieser Fenster. Minuten-PPV = Anteil der Minuten über 15 nT, die in einem Onset-Fenster liegen.
   Ein Ereignis passt zu einem Onset, wenn es in [Onset − 10 min, Onset + 30 min] liegt.
-- Gültige Index-Minuten: 85,2 % (2026) und 84,7 % (2025); in den übrigen Minuten ist keine der
-  sechs Stationen im Nachtsektor oder keine Station liefert einen gültigen Wert.
+- Gültige Index-Minuten: 97,68 % (2026) und 97,48 % (2025); in den übrigen Minuten liefert
+  keine der sieben Stationen im Nachtsektor einen gültigen Wert.
 
-**Ergebnis bei 15 nT:**
+**Ergebnis mit der gewählten Regel (7 Stationen mit HON, Nachtsektor 20–04, ab 2 Stationen,
+15 nT):**
 
 | Kennzahl | Mai–Okt 2026 | Mai–Okt 2025 |
 | --- | ---: | ---: |
-| Bestätigte AL-Onsets | 39,7 % | 44,1 % |
-| Kontrollminuten über 15 nT | 4,35 % | 7,24 % |
-| Minuten-PPV | 32,3 % | 36,4 % |
-| Ereignisse pro Tag | 2,40 | 3,92 |
-| Davon mit AL-Onset-Bezug | 41,2 % | 47,0 % |
-| Ereignisse ohne Onset-Bezug pro Tag | 1,41 | 2,08 |
-| Median-Peak im Fenster −10…+35 min | 14,7 nT | 16,8 nT |
-| Median-Zeitversatz des Peaks | 17 min | 15 min |
+| Bestätigte AL-Onsets | 49,08 % | 50,87 % |
+| Kontrollminuten über 15 nT | 5,17 % | 8,33 % |
+| Minuten-PPV | 30,52 % | 34,11 % |
+| Ereignisse pro Tag | 1,48 | 2,42 |
+| Davon mit AL-Onset-Bezug | 45,05 % | 48,43 % |
+| Ereignisse ohne Onset-Bezug pro Tag | 0,82 | 1,25 |
+| Median-Peak im Fenster −10…+35 min | 17,0 nT | 17,8 nT |
+| Median-Zeitversatz des Peaks | 18 min | 18 min |
 
-Schwellenabhängigkeit (Mai–Okt 2026): Bei 10 nT werden 53,3 % der AL-Onsets bestätigt, die
-Kontrollrate steigt auf 9,00 % (4,03 Ereignisse/Tag, 2,83/Tag ohne Onset-Bezug); bei 20 nT
-sinken Bestätigung auf 29,9 %, Kontrollrate auf 2,27 % und Ereignisse auf 1,54/Tag
-(0,76/Tag ohne Onset-Bezug); bei 25 nT: 21,5 %, 1,19 %, 0,98 Ereignisse/Tag, 0,39/Tag ohne
-Onset-Bezug. Mai–Okt 2025 zeigt dasselbe Bild (10 nT: 55,8 %/13,97 %; 20 nT: 33,6 %/3,98 %).
+**Schwellentabelle (10/15/20/25 nT, gewählte Regel; 2026 / 2025):**
+
+| Schwelle | Bestätigt | Kontrollminuten | Minuten-PPV | Ereignisse/Tag | Ohne Onset-Bezug/Tag |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 10 nT | 65,11 % / 63,75 % | 10,67 % / 15,91 % | 23,31 % / 27,84 % | 2,76 / 4,23 | 1,90 / 2,49 |
+| 15 nT | 49,08 % / 50,87 % | 5,17 % / 8,33 % | 30,52 % / 34,11 % | 1,48 / 2,42 | 0,82 / 1,25 |
+| 20 nT | 36,73 % / 37,88 % | 2,65 % / 4,46 % | 37,19 % / 39,88 % | 0,91 / 1,36 | 0,43 / 0,55 |
+| 25 nT | 25,71 % / 27,79 % | 1,38 % / 2,63 % | 43,63 % / 42,72 % | 0,46 / 0,81 | 0,18 / 0,32 |
+
+**Varianten bei 15 nT (2026 / 2025):**
+
+| Regel | Bestätigt | Kontrollminuten | Ereignisse/Tag | Ohne Onset-Bezug/Tag | Gültige Minuten |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Bisher: 6 Stationen, 21–03, ab 1 Station | 39,57 % / 41,63 % | 4,34 % / 7,02 % | 2,36 / 3,71 | 1,38 / 1,97 | 85,06 % / 82,77 % |
+| 6 Stationen, 21–03, ab 2 Stationen | 39,57 % / 41,63 % | 4,34 % / 7,02 % | 0,97 / 1,59 | 0,54 / 0,82 | 85,06 % / 82,77 % |
+| 7 Stationen (+HON), 21–03, ab 2 Stationen | 41,74 % / 44,71 % | 4,55 % / 7,31 % | 1,13 / 1,78 | 0,63 / 0,94 | 89,36 % / 89,01 % |
+| 6 Stationen, 20–04, ab 2 Stationen | 48,08 % / 48,94 % | 4,87 % / 7,73 % | 1,29 / 2,16 | 0,72 / 1,10 | 97,68 % / 96,52 % |
+| **Gewählt: 7 Stationen (+HON), 20–04, ab 2 Stationen** | **49,08 % / 50,87 %** | **5,17 % / 8,33 %** | **1,48 / 2,42** | **0,82 / 1,25** | **97,68 % / 97,48 %** |
+| 8 Stationen (+HON, +PPT), 20–04, ab 2 Stationen | 49,42 % / 51,25 % | 5,26 % / 8,51 % | 1,53 / 2,52 | 0,83 / 1,24 | 97,68 % / 97,75 % |
+
+Die Entscheidung fiel vor dem Testfenster: HON schließt die Pazifik-Lücke, der weitere
+Nachtsektor senkt die Lücken von etwa 15 % auf 2–3 % und hebt die Bestätigung deutlich; die
+Regel „ab 2 Stationen“ senkt die Ereignisse ohne Onset-Bezug um mehr als die Hälfte, ohne die
+Onset-Bestätigung zu verändern. PPT bringt nur +0,3 Prozentpunkte und liefert derzeit keine
+aktuellen Live-Daten, deshalb bleibt es bei 7 Stationen. Die vollständige Datei mit allen
+Varianten erzeugt `scripts/validate-positive-bay.mts` als
+`public/data/validation-positive-bay.json`; die PWA zeigt sie im Tab „Prüfung“.
 
 **Einordnung:**
 
-- Der Index bestätigt nur einen Teil der AL-Onsets (rund 40 %) und das mit etwa 15–17 min
-  Verzögerung. Er ist als Gegenprobe für laufende Vorhersagen geeignet, nicht als Prädiktor.
-- Selbst bei 15 nT bleiben 1,4–2,1 Ereignisse pro Tag ohne Onset-Bezug. Ein einzelner Ausschlag
-  ist daher kein Nachweis eines Substurms; mehrere Stationen und der Verlauf helfen bei der
-  Einordnung. Wegen der festen Nachtsektor-Auswahl (21–03 Ortszeit) ist der Index in etwa 15 %
-  der Minuten nicht verfügbar.
+- Der Index bestätigt etwa die Hälfte der AL-Onsets, mit etwa 18 min Verzögerung. Er ist als
+  Gegenprobe für laufende Vorhersagen geeignet, nicht als Prädiktor.
+- Bei 15 nT bleiben 0,8–1,3 Ereignisse pro Tag ohne Onset-Bezug (vorher 1,4–2,0). Ein einzelner
+  Ausschlag ist daher kein Nachweis eines Substurms; mehrere Stationen und der Verlauf helfen bei
+  der Einordnung. Wegen der Nachtsektor-Auswahl (20–04 Ortszeit) fehlen nur noch etwa 2–3 % der
+  Minuten.
 - Die Prüfung nutzt die Echtzeitversion von AL und keine nachträglich korrigierten Werte;
   Schwellen wurden nicht optimiert. Die Zahlen sind ein Machbarkeitscheck, keine kalibrierte
   Leistungsangabe.
@@ -1678,8 +1709,10 @@ wurde vor der Umsetzung festgelegt und nicht an Daten angepasst:
   30 min alt ist; bis dahin „Prüfung läuft“. Fehlt eine Quelle, bleibt „ohne Vorhersage“ aus.
 - **Tageszählung:** Ereignisse im laufenden UTC-Tag (00:00 UTC bis jetzt), getrennt nach
   bestätigt, ohne Vorhersage und in Prüfung. Die PWA lädt dafür beim Öffnen das Tagesfenster ab
-  UTC-Tag minus 180 min (Puffer für Basislinie und frühe Hinweise) und danach aktuelle
-  6-Stunden-Fenster; gespeichert wird nichts.
+  UTC-Tag minus 180 min (Puffer für Basislinie und frühe Hinweise) und danach 26-Stunden-Fenster
+  für die 24-Stunden-Kurve. Ereignisse der letzten 7 Tage und der zuletzt gültige Stand der
+  Kachel liegen lokal im Browser (`substorm-positive-bay-v1`); sie werden nicht an einen Server
+  gesendet und nach 7 Tagen bereinigt.
 - Der Abgleich ist eine Live-Anzeige und keine Auswertung des gesperrten Testfensters; Fenster
   und Schwellen wurden nicht an Testdaten angepasst.
 

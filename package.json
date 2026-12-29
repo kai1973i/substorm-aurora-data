@@ -16,6 +16,7 @@
     "activity:evaluate": "node --experimental-strip-types scripts/evaluate-activity-log.mts",
     "validate:live": "node scripts/validate-live.mjs",
     "validate:ground": "node --experimental-strip-types scripts/validate-ground-substorm.mts",
+    "validate:positive-bay": "node --experimental-strip-types scripts/validate-positive-bay.mts",
     "validate:model": "node scripts/train-probabilistic.mjs",
     "model:train": "node scripts/train-probabilistic-long.mjs",
     "storms:build": "node --experimental-strip-types scripts/build-storm-replay.mts",
