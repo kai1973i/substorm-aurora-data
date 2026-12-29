@@ -1,6 +1,6 @@
 {
   "schema": "onset-live-verification/1",
-  "generatedAt": "2026-12-28T16:41:50.087Z",
+  "generatedAt": "2026-12-29T05:50:20.167Z",
   "status": "test_locked",
   "description": "Das Onset-Archiv enthält nur Ausgaben aus dem gesperrten Testfenster 2026-11-01 bis 2027-10-31. Es wurden keine OMNI-Daten geladen oder ausgewertet.",
   "archive": {
