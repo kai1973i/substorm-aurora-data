@@ -1,8 +1,8 @@
 {
   "schema": "aurora-data-release/1",
-  "dataRelease": "data-2027.01.04",
-  "dataCommit": "8e9cb36ac2c3fb4a31610ae40d24018183bb01f8",
-  "createdAt": "2026-12-29T08:27:14.697Z",
+  "dataRelease": "data-2027.01.05",
+  "dataCommit": "da4060443c1c9fe5a3e859ece94ce1f340e30ea8",
+  "createdAt": "2026-12-29T21:56:08.323Z",
   "core": [
     {
       "pwaPath": "src/lib/auroral-oval.ts",
@@ -13,8 +13,8 @@
     {
       "pwaPath": "src/lib/ground-substorm.ts",
       "dataPath": "src/lib/ground-substorm.ts",
-      "bytes": 11912,
-      "sha256": "27e46318fb7caee5155edea2151e51c2747d067649b1eace63c388ad8884f25e"
+      "bytes": 9750,
+      "sha256": "9eb2e0c54a3d71ff119b8b8530f82f02368a6e3b55b8eaf00db79bac0e962633"
     },
     {
       "pwaPath": "src/lib/holdout-guard.ts",
@@ -141,6 +141,11 @@
       "pwaPath": "public/data/gem-2000-10.json",
       "bytes": 95209,
       "sha256": "249204080c114cdf1fcdd66b0edd2b962e4fa273bbac30cec1396725c3a1de4a"
+    },
+    {
+      "pwaPath": "public/data/ground-ring-stations.json",
+      "bytes": 2974,
+      "sha256": "3685111c0a68f9f9606dc0ca412a59827a42021f4f0d4c427db2c7f180c57664"
     },
     {
       "pwaPath": "public/data/onset-holdout.json",
@@ -1054,8 +1059,8 @@
     },
     {
       "pwaPath": "public/data/validation-ground-substorm.json",
-      "bytes": 4101,
-      "sha256": "8f889b7210aff66fb593e6eb783970349f68f9b163908382c097ef70d91b7dd2"
+      "bytes": 4228,
+      "sha256": "f88eb6553f183f6cbe6b82e98de9724afae5ffcf0bbb66b4ba1cb236daa5bf0f"
     },
     {
       "pwaPath": "public/data/validation-model.json",
