@@ -1,6 +1,6 @@
 {
   "schema": "activity-verification/1",
-  "generatedAt": "2026-12-28T16:41:51.027Z",
+  "generatedAt": "2026-12-29T05:56:30.692Z",
   "status": "test_locked",
   "description": "Das Aktivitätsarchiv enthält bisher nur Ausgaben im gesperrten Testfenster 2026-11-01 bis 2027-10-31. Eine Prüfung gegen AL/AE findet nicht statt; es wurden keine OMNI-Testdaten geladen.",
   "error": null,
