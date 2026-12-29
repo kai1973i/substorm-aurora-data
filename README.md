@@ -15,7 +15,7 @@ Dieses Repository ist die Quelle für die Datenstände der PWA
 
 - `src/lib/`: gemeinsamer Kern als Quelle. Die PWA bekommt eine gepinnte Kopie mit Prüfsummen (siehe `core-manifest.json`).
   - `windmi.ts`, `auroral-oval.ts`, `probabilistic.ts`, `probabilistic-model.json`, `probabilistic-model-sml.json`
-  - `live-source.ts`, `live.ts`, `ground-substorm.ts`, `holdout-guard.ts`, `public-verification-error.ts`
+  - `live-source.ts`, `live.ts`, `ground-substorm.ts`, `positive-bay.ts`, `holdout-guard.ts`, `public-verification-error.ts`
   - `substorm-onset-features.ts`, `substorm-onset-models.ts`, `substorm-onset.ts`, `substorm-onset-archive.ts`, `substorm-onset-verification.ts`
   - `substorm-activity-models.ts`, `substorm-activity.ts`, `substorm-activity-archive.ts`, `substorm-activity-verification.ts`, `substorm-activity-watch.ts`
 - `scripts/`: Trainings-, Validierungs-, Datenbau- und Betriebsskripte.

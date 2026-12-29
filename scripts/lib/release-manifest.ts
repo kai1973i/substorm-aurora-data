@@ -39,6 +39,7 @@ export const CORE_FILES: readonly string[] = [
   "holdout-guard.ts",
   "live-source.ts",
   "live.ts",
+  "positive-bay.ts",
   "probabilistic-model-sml.json",
   "probabilistic-model.json",
   "probabilistic.ts",

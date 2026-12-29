@@ -1,0 +1,418 @@
+/**
+ * Positive bay index (mid-latitude positive bays near local midnight).
+ *
+ * Independent, delayed confirmation of substorm onsets. It uses only ground
+ * magnetometers at six INTERMAGNET observatories and feeds neither the
+ * probabilistic model nor WINDMI nor the onset models.
+ *
+ * Method (see VALIDATION.md, "Positivbucht-Index"):
+ * - Six observatories at middle latitudes: NGK, DOU, FRD, BOU, KAK, CNB.
+ * - For each station and minute t: deltaX(t) = X(t) - median(X over
+ *   [t-120 min, t-60 min]). At least 30 valid values are required; the
+ *   60-minute lag keeps the positive bay itself out of the baseline.
+ * - Night sector: local time 21-03 (UTC + longitude * 4 minutes, modulo 1440).
+ * - Index(t) = maximum deltaX(t) over all stations in the night sector with a
+ *   valid value. A station outside the night sector does not contribute.
+ * - A positive bay event starts at a new crossing above 15 nT with a 30-minute
+ *   refractory period. The crossing is a delayed confirmation (about 10-20
+ *   minutes after an AL onset on average), not a forecast.
+ *
+ * Data: INTERMAGNET best-avail 1-min X (geographic north, xyzf) through the
+ * BGS GIN HAPI service (https://imag-data.bgs.ac.uk/GIN_V1/hapi, CORS *).
+ * Data are provisional; attribution to INTERMAGNET and the observatories is
+ * required; non-commercial use (CC BY-NC 4.0 terms).
+ */
+
+export interface PositiveBayStation {
+  code: string;
+  name: string;
+  /** Geographic latitude in degrees (south negative). */
+  latitude: number;
+  /** Geographic longitude in degrees (west negative). */
+  longitude: number;
+}
+
+export const POSITIVE_BAY_STATIONS: PositiveBayStation[] = [
+  { code: "NGK", name: "Niemegk, Deutschland", latitude: 52.07, longitude: 12.68 },
+  { code: "DOU", name: "Dourbes, Belgien", latitude: 50.1, longitude: 4.6 },
+  { code: "FRD", name: "Fredericksburg, USA", latitude: 38.2, longitude: -77.37 },
+  { code: "BOU", name: "Boulder, USA", latitude: 40.14, longitude: -105.24 },
+  { code: "KAK", name: "Kakioka, Japan", latitude: 36.23, longitude: 140.19 },
+  { code: "CNB", name: "Canberra, Australien", latitude: -35.32, longitude: 149.37 },
+];
+
+export const POSITIVE_BAY_BASELINE_FROM_MIN = 120;
+export const POSITIVE_BAY_BASELINE_TO_MIN = 60;
+export const POSITIVE_BAY_MIN_BASELINE_VALUES = 30;
+export const POSITIVE_BAY_WINDOW_MINUTES = 360;
+export const POSITIVE_BAY_DISPLAY_MINUTES = 180;
+export const POSITIVE_BAY_THRESHOLD_NT = 15;
+export const POSITIVE_BAY_REFRACTORY_MINUTES = 30;
+/** An event counts as active for this many minutes after its crossing. */
+export const POSITIVE_BAY_ACTIVE_MINUTES = 30;
+export const POSITIVE_BAY_NIGHT_START_HOUR = 21;
+export const POSITIVE_BAY_NIGHT_END_HOUR = 3;
+export const POSITIVE_BAY_MAX_ABS_DELTA_NT = 1000;
+
+/** Offline check with real GIN data, only before the locked test window. */
+export const POSITIVE_BAY_VALIDATION = {
+  mayOct2026: {
+    period: "2026-05-01 bis 2026-10-31",
+    alOnsets: 599,
+    alOnsetsPerDay: 3.26,
+    pbiValidShare: 0.852,
+    thresholdNt: 15,
+    confirmedShare: 0.397,
+    controlMinuteShare: 0.0435,
+    minutePpv: 0.323,
+    eventsPerDay: 2.4,
+    eventMatchShare: 0.412,
+    unmatchedEventsPerDay: 1.41,
+    medianPeakNt: 14.7,
+    medianLagMinutes: 17,
+  },
+  mayOct2025: {
+    period: "2025-05-01 bis 2025-10-31",
+    alOnsets: 1040,
+    alOnsetsPerDay: 5.65,
+    pbiValidShare: 0.847,
+    thresholdNt: 15,
+    confirmedShare: 0.441,
+    controlMinuteShare: 0.0724,
+    minutePpv: 0.364,
+    eventsPerDay: 3.92,
+    eventMatchShare: 0.47,
+    unmatchedEventsPerDay: 2.08,
+    medianPeakNt: 16.8,
+    medianLagMinutes: 15,
+  },
+} as const;
+
+const MINUTE_MS = 60_000;
+const HAPI = "https://imag-data.bgs.ac.uk/GIN_V1/hapi";
+
+export interface PositiveBayStationSeries {
+  code: string;
+  /** UTC timestamps in ms. */
+  times: number[];
+  /** X component (geographic north) in nT. */
+  x: number[];
+}
+
+export interface PositiveBayAnalysis {
+  startMs: number;
+  endMs: number;
+  /** Minute grid, oldest first. */
+  times: number[];
+  /** Maximum deltaX in the night sector in nT, or null. */
+  index: (number | null)[];
+  /** Station with the largest deltaX at each minute. */
+  peakStation: (string | null)[];
+  /** Number of night-sector stations with a valid deltaX at each minute. */
+  stationCount: number[];
+  /** deltaX per station code. */
+  delta: Record<string, (number | null)[]>;
+  /** Positive bay event times in ms (new crossing, 30-min refractory). */
+  events: number[];
+  /** Stations with at least one valid deltaX in the analysis window. */
+  usedStations: string[];
+  /** Index of the last minute with a valid index, or -1. */
+  lastValidIndex: number;
+}
+
+export interface PositiveBayState {
+  /** Latest index value in the window, or null. */
+  indexNow: number | null;
+  indexTime: number | null;
+  peakStation: string | null;
+  /** Age of the latest value in minutes relative to nowMs. */
+  ageMinutes: number | null;
+  /** Night-sector stations with a valid value at the latest minute. */
+  stationCountNow: number;
+  /** Events in the display window (last 3 hours). */
+  recentEvents: number[];
+  /** Last event at any time in the analysis window. */
+  lastEvent: number | null;
+  /** Minutes between the last event and the latest value. */
+  eventAgeMinutes: number | null;
+  /** Latest index is at or above the threshold. */
+  elevated: boolean;
+  /** Elevated now or an event within POSITIVE_BAY_ACTIVE_MINUTES. */
+  active: boolean;
+}
+
+/** Local mean solar time in minutes since local midnight (0..1440). */
+export function localMinutesOfDay(longitude: number, timeMs: number): number {
+  const utcMinute = Math.floor(timeMs / MINUTE_MS);
+  const shifted = utcMinute + longitude * 4;
+  return ((shifted % 1440) + 1440) % 1440;
+}
+
+/** True if local time at the station longitude is 21:00-03:00. */
+export function isNightSector(longitude: number, timeMs: number): boolean {
+  const hour = localMinutesOfDay(longitude, timeMs) / 60;
+  return hour >= POSITIVE_BAY_NIGHT_START_HOUR || hour < POSITIVE_BAY_NIGHT_END_HOUR;
+}
+
+function medianSorted(sorted: number[]): number {
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+}
+
+function insertSorted(sorted: number[], value: number): void {
+  let lo = 0;
+  let hi = sorted.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (sorted[mid] < value) lo = mid + 1;
+    else hi = mid;
+  }
+  sorted.splice(lo, 0, value);
+}
+
+function removeSorted(sorted: number[], value: number): void {
+  let lo = 0;
+  let hi = sorted.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (sorted[mid] < value) lo = mid + 1;
+    else hi = mid;
+  }
+  if (lo < sorted.length && sorted[lo] === value) sorted.splice(lo, 1);
+}
+
+/**
+ * Positive bay events: start of a crossing at or above the threshold, with a
+ * refractory period. A value that stays above the threshold does not start a
+ * new event.
+ */
+export function detectPositiveBayEvents(
+  times: number[],
+  values: (number | null)[],
+  threshold = POSITIVE_BAY_THRESHOLD_NT,
+  refractoryMinutes = POSITIVE_BAY_REFRACTORY_MINUTES,
+): number[] {
+  const events: number[] = [];
+  let lastEvent: number | null = null;
+  const n = Math.min(times.length, values.length);
+  for (let i = 0; i < n; i++) {
+    const v = values[i];
+    if (v === null || !Number.isFinite(v) || v < threshold) continue;
+    const prev = i > 0 ? values[i - 1] : null;
+    const prevAbove = prev !== null && Number.isFinite(prev) && prev >= threshold;
+    if (prevAbove) continue;
+    const t = times[i];
+    if (lastEvent !== null && t - lastEvent < refractoryMinutes * MINUTE_MS) continue;
+    events.push(t);
+    lastEvent = t;
+  }
+  return events;
+}
+
+/**
+ * Analyse the positive bay index on a 1-min grid ending at endMs.
+ * minutes is the number of grid minutes (default 6 hours: 2 hours for the
+ * baseline lookback plus 3 hours of displayed history plus margin).
+ */
+export function analyzePositiveBay(
+  series: PositiveBayStationSeries[],
+  endMs: number,
+  minutes = POSITIVE_BAY_WINDOW_MINUTES,
+): PositiveBayAnalysis {
+  const gridEnd = Math.floor(endMs / MINUTE_MS) * MINUTE_MS;
+  const startMs = gridEnd - (minutes - 1) * MINUTE_MS;
+  const times: number[] = new Array(minutes);
+  for (let i = 0; i < minutes; i++) times[i] = startMs + i * MINUTE_MS;
+
+  const delta: Record<string, (number | null)[]> = {};
+  const usedStations: string[] = [];
+  const known = new Set(POSITIVE_BAY_STATIONS.map((s) => s.code));
+
+  for (const s of series) {
+    if (!known.has(s.code)) continue;
+    const raw: (number | null)[] = new Array(minutes).fill(null);
+    for (let i = 0; i < s.times.length; i++) {
+      const t = s.times[i];
+      const x = s.x[i];
+      if (!Number.isFinite(t) || !Number.isFinite(x)) continue;
+      if (Math.abs(x) >= 90_000) continue;
+      const idx = Math.round((t - startMs) / MINUTE_MS);
+      if (idx < 0 || idx >= minutes) continue;
+      raw[idx] = x;
+    }
+    const d: (number | null)[] = new Array(minutes).fill(null);
+    const sorted: number[] = [];
+    let any = false;
+    for (let i = 0; i < minutes; i++) {
+      const addIdx = i - POSITIVE_BAY_BASELINE_TO_MIN;
+      const removeIdx = i - POSITIVE_BAY_BASELINE_FROM_MIN - 1;
+      if (addIdx >= 0) {
+        const v = raw[addIdx];
+        if (v !== null) insertSorted(sorted, v);
+      }
+      if (removeIdx >= 0) {
+        const v = raw[removeIdx];
+        if (v !== null) removeSorted(sorted, v);
+      }
+      const cur = raw[i];
+      if (cur === null) continue;
+      if (sorted.length < POSITIVE_BAY_MIN_BASELINE_VALUES) continue;
+      const v = cur - medianSorted(sorted);
+      if (!Number.isFinite(v)) continue;
+      if (Math.abs(v) > POSITIVE_BAY_MAX_ABS_DELTA_NT) continue;
+      d[i] = v;
+      any = true;
+    }
+    delta[s.code] = d;
+    if (any) usedStations.push(s.code);
+  }
+
+  const index: (number | null)[] = new Array(minutes).fill(null);
+  const peakStation: (string | null)[] = new Array(minutes).fill(null);
+  const stationCount: number[] = new Array(minutes).fill(0);
+
+  for (let i = 0; i < minutes; i++) {
+    let max: number | null = null;
+    let peak: string | null = null;
+    let count = 0;
+    for (const meta of POSITIVE_BAY_STATIONS) {
+      if (!isNightSector(meta.longitude, times[i])) continue;
+      const d = delta[meta.code];
+      if (!d) continue;
+      const v = d[i];
+      if (v === null) continue;
+      count++;
+      if (max === null || v > max) {
+        max = v;
+        peak = meta.code;
+      }
+    }
+    if (max !== null) {
+      index[i] = max;
+      peakStation[i] = peak;
+      stationCount[i] = count;
+    }
+  }
+
+  let lastValidIndex = -1;
+  for (let i = minutes - 1; i >= 0; i--) {
+    if (index[i] !== null) {
+      lastValidIndex = i;
+      break;
+    }
+  }
+
+  return {
+    startMs,
+    endMs: gridEnd,
+    times,
+    index,
+    peakStation,
+    stationCount,
+    delta,
+    events: detectPositiveBayEvents(times, index),
+    usedStations,
+    lastValidIndex,
+  };
+}
+
+export function positiveBayState(analysis: PositiveBayAnalysis, nowMs: number): PositiveBayState {
+  const i = analysis.lastValidIndex;
+  const indexNow = i >= 0 ? analysis.index[i] : null;
+  const indexTime = i >= 0 ? analysis.times[i] : null;
+  const recentFrom = nowMs - POSITIVE_BAY_DISPLAY_MINUTES * MINUTE_MS;
+  const recentEvents = analysis.events.filter((t) => t >= recentFrom && t <= nowMs);
+  const lastEvent = analysis.events.length ? analysis.events[analysis.events.length - 1] : null;
+  const eventAgeMinutes =
+    indexTime !== null && lastEvent !== null ? (indexTime - lastEvent) / MINUTE_MS : null;
+  const elevated = indexNow !== null && indexNow >= POSITIVE_BAY_THRESHOLD_NT;
+  const active =
+    elevated ||
+    (eventAgeMinutes !== null &&
+      eventAgeMinutes >= 0 &&
+      eventAgeMinutes <= POSITIVE_BAY_ACTIVE_MINUTES);
+  return {
+    indexNow,
+    indexTime,
+    peakStation: i >= 0 ? analysis.peakStation[i] : null,
+    ageMinutes: indexTime !== null ? (nowMs - indexTime) / MINUTE_MS : null,
+    stationCountNow: i >= 0 ? analysis.stationCount[i] : 0,
+    recentEvents,
+    lastEvent,
+    eventAgeMinutes,
+    elevated,
+    active,
+  };
+}
+
+export interface PositiveBayData {
+  fetchedAt: string;
+  series: PositiveBayStationSeries[];
+  failed: { code: string; message: string }[];
+}
+
+function isoMinute(ms: number): string {
+  return new Date(ms).toISOString().slice(0, 19) + "Z";
+}
+
+async function fetchPositiveBayStation(
+  meta: PositiveBayStation,
+  nowMs: number,
+): Promise<PositiveBayStationSeries> {
+  const id = `${meta.code.toLowerCase()}/best-avail/PT1M/xyzf`;
+  const infoRes = await fetch(`${HAPI}/info?id=${id}`, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!infoRes.ok) throw new Error(`HTTP ${infoRes.status} (Info)`);
+  const info = (await infoRes.json()) as { stopDate?: string };
+  const stopMs = info.stopDate ? Date.parse(info.stopDate) : NaN;
+  if (!Number.isFinite(stopMs)) throw new Error("Kein Datenende gemeldet");
+  const endMs = Math.min(
+    Math.floor(nowMs / MINUTE_MS) * MINUTE_MS,
+    Math.floor(stopMs / MINUTE_MS) * MINUTE_MS,
+  );
+  const startMs = endMs - (POSITIVE_BAY_WINDOW_MINUTES - 1) * MINUTE_MS;
+  const url =
+    `${HAPI}/data?id=${id}` +
+    `&time.min=${isoMinute(startMs)}&time.max=${isoMinute(endMs)}`;
+  const res = await fetch(url, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const text = await res.text();
+  const times: number[] = [];
+  const x: number[] = [];
+  for (const line of text.split(/\r?\n/)) {
+    if (!/^\d{4}-/.test(line)) continue;
+    const p = line.split(",");
+    const t = Date.parse(p[0]);
+    const v = Number(p[1]);
+    if (Number.isFinite(t) && Number.isFinite(v) && Math.abs(v) < 90_000) {
+      times.push(t);
+      x.push(v);
+    }
+  }
+  if (times.length < 30) throw new Error("Zu wenige gültige Werte");
+  return { code: meta.code, times, x };
+}
+
+/** Fetch the last POSITIVE_BAY_WINDOW_MINUTES (1-min X) for all six stations. */
+export async function fetchPositiveBay(nowMs = Date.now()): Promise<PositiveBayData> {
+  const results = await Promise.allSettled(
+    POSITIVE_BAY_STATIONS.map((s) => fetchPositiveBayStation(s, nowMs)),
+  );
+  const series: PositiveBayStationSeries[] = [];
+  const failed: { code: string; message: string }[] = [];
+  results.forEach((r, i) => {
+    if (r.status === "fulfilled") series.push(r.value);
+    else {
+      failed.push({
+        code: POSITIVE_BAY_STATIONS[i].code,
+        message: r.reason instanceof Error ? r.reason.message : "Fehler",
+      });
+    }
+  });
+  return { fetchedAt: new Date().toISOString(), series, failed };
+}
