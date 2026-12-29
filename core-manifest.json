@@ -34,8 +34,8 @@
     {
       "pwaPath": "src/lib/positive-bay.ts",
       "dataPath": "src/lib/positive-bay.ts",
-      "bytes": 19264,
-      "sha256": "0f73306890a476af5f0e9acaa769499b21adc189e45c10bbe10f028c6d1d7523"
+      "bytes": 23150,
+      "sha256": "f33dda80f6479eda2283ba6ac828afc4e8b83a4ed6b0ecf2433d2e4f13bee42c"
     },
     {
       "pwaPath": "src/lib/probabilistic-model-sml.json",

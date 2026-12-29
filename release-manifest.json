@@ -1,8 +1,8 @@
 {
   "schema": "aurora-data-release/1",
-  "dataRelease": "data-2027.01.03",
-  "dataCommit": "8942aa0a6096bb73bd562eb9da89ff7468cd03d7",
-  "createdAt": "2026-12-29T07:28:13.178Z",
+  "dataRelease": "data-2027.01.04",
+  "dataCommit": "8e9cb36ac2c3fb4a31610ae40d24018183bb01f8",
+  "createdAt": "2026-12-29T08:27:14.697Z",
   "core": [
     {
       "pwaPath": "src/lib/auroral-oval.ts",
@@ -37,8 +37,8 @@
     {
       "pwaPath": "src/lib/positive-bay.ts",
       "dataPath": "src/lib/positive-bay.ts",
-      "bytes": 19264,
-      "sha256": "0f73306890a476af5f0e9acaa769499b21adc189e45c10bbe10f028c6d1d7523"
+      "bytes": 23150,
+      "sha256": "f33dda80f6479eda2283ba6ac828afc4e8b83a4ed6b0ecf2433d2e4f13bee42c"
     },
     {
       "pwaPath": "src/lib/probabilistic-model-sml.json",
@@ -1066,6 +1066,11 @@
       "pwaPath": "public/data/validation-oval-satellite-all.json",
       "bytes": 370675,
       "sha256": "aebbc354050d8fe65c59c4fab03739065c9b0621b4e6ddab1820233ec45f8084"
+    },
+    {
+      "pwaPath": "public/data/validation-positive-bay.json",
+      "bytes": 21806,
+      "sha256": "e08744fbddae5e50540c790696a394ca94ee7249de4e95d428e54925843a33b2"
     },
     {
       "pwaPath": "public/models/activity/README.md",
