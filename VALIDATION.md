@@ -1659,6 +1659,30 @@ Onset-Bezug. Mai–Okt 2025 zeigt dasselbe Bild (10 nT: 55,8 %/13,97 %; 20 nT: 3
   Schwellen wurden nicht optimiert. Die Zahlen sind ein Machbarkeitscheck, keine kalibrierte
   Leistungsangabe.
 
+**Live-Abgleich mit Vorhersagen (festes Trefferfenster, PWA):**
+
+Die PWA prüft jedes Positivbucht-Ereignis gegen zwei Hinweisquellen der App. Das Trefferfenster
+wurde vor der Umsetzung festgelegt und nicht an Daten angepasst:
+
+- **Fenster:** [Ereignis − 30 min, Ereignis] in UTC, beide Ränder eingeschlossen. Nur Hinweise
+  zum selben Zeitpunkt oder davor zählen, keine späteren Hinweise.
+- **Onset-Vorhersage:** archivierte, tatsächlich ausgegebene Prognose (Branch `onset-log`,
+  15-Minuten-Takt, Status `ok`), bei der mindestens eine der sechs Wahrscheinlichkeiten
+  (LightGBM/XGBoost, 15/30/60 min) ihre 5-%-Alarmschwelle (`alarm_budget_5pct` aus
+  `onset-holdout.json`) erreicht oder überschreitet. Hinweiszeit ist die Ausgabezeit.
+- **Boden-Substurm-Hinweis:** vom Boden-Ring erkannter Onset (IL nach Newell & Gjerloev) mit
+  seinem Onset-Zeitpunkt im Fenster. Gezählt wird der Onset-Zeitpunkt, auch wenn die App den
+  Onset erst nach der Bestätigungszeit (etwa 30 min) anzeigt.
+- **Anzeige je Ereignis:** „bestätigt Vorhersage“, sobald mindestens ein Hinweis im Fenster
+  liegt; sonst „ohne Vorhersage“, sobald beide Quellen vorliegen und das Ereignis mindestens
+  30 min alt ist; bis dahin „Prüfung läuft“. Fehlt eine Quelle, bleibt „ohne Vorhersage“ aus.
+- **Tageszählung:** Ereignisse im laufenden UTC-Tag (00:00 UTC bis jetzt), getrennt nach
+  bestätigt, ohne Vorhersage und in Prüfung. Die PWA lädt dafür beim Öffnen das Tagesfenster ab
+  UTC-Tag minus 180 min (Puffer für Basislinie und frühe Hinweise) und danach aktuelle
+  6-Stunden-Fenster; gespeichert wird nichts.
+- Der Abgleich ist eine Live-Anzeige und keine Auswertung des gesperrten Testfensters; Fenster
+  und Schwellen wurden nicht an Testdaten angepasst.
+
 ## Gegenprobe: Stürme G1–G5 (2023–2026)
 
 Das Wahrscheinlichkeitsmodell (Version 3.0.0) wurde auf 2001–2019 trainiert und auf

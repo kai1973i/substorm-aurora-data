@@ -16,6 +16,10 @@
  * - A positive bay event starts at a new crossing above 15 nT with a 30-minute
  *   refractory period. The crossing is a delayed confirmation (about 10-20
  *   minutes after an AL onset on average), not a forecast.
+ * - Live match (PWA "Daten & Modelle"): for each event, check whether the app had an
+ *   onset forecast or a ground-substorm hint in the fixed window [event - 30 min,
+ *   event] (UTC, inclusive). Only past or same-time hints count. Results are final
+ *   once both sources are available and the event is 30 minutes old.
  *
  * Data: INTERMAGNET best-avail 1-min X (geographic north, xyzf) through the
  * BGS GIN HAPI service (https://imag-data.bgs.ac.uk/GIN_V1/hapi, CORS *).
@@ -53,6 +57,10 @@ export const POSITIVE_BAY_ACTIVE_MINUTES = 30;
 export const POSITIVE_BAY_NIGHT_START_HOUR = 21;
 export const POSITIVE_BAY_NIGHT_END_HOUR = 3;
 export const POSITIVE_BAY_MAX_ABS_DELTA_NT = 1000;
+/** Fixed hit window: a hint counts if its time is in [event - 30 min, event]. */
+export const POSITIVE_BAY_HINT_LOOKBACK_MINUTES = 30;
+/** A check is final after this many minutes (archive latency, ground confirmation). */
+export const POSITIVE_BAY_HINT_FINALIZE_MINUTES = 30;
 
 /** Offline check with real GIN data, only before the locked test window. */
 export const POSITIVE_BAY_VALIDATION = {
@@ -89,6 +97,7 @@ export const POSITIVE_BAY_VALIDATION = {
 } as const;
 
 const MINUTE_MS = 60_000;
+const DAY_MS = 86_400_000;
 const HAPI = "https://imag-data.bgs.ac.uk/GIN_V1/hapi";
 
 export interface PositiveBayStationSeries {
@@ -345,6 +354,113 @@ export function positiveBayState(analysis: PositiveBayAnalysis, nowMs: number): 
   };
 }
 
+export type PositiveBayHintKind = "onset" | "ground";
+
+export interface PositiveBayHint {
+  /** Hint time in ms (forecast issue time or ground onset time). */
+  time: number;
+  kind: PositiveBayHintKind;
+  /** Optional short description for the display. */
+  detail?: string;
+}
+
+export type PositiveBayCheckStatus = "matched" | "unmatched" | "pending";
+
+export interface PositiveBayEventCheck {
+  eventTime: number;
+  status: PositiveBayCheckStatus;
+  matched: boolean;
+  /** Hints inside the fixed hit window, oldest first. */
+  hints: PositiveBayHint[];
+}
+
+export interface PositiveBayCheckOptions {
+  nowMs: number;
+  /** The onset forecast archive was available. */
+  onsetChecked: boolean;
+  /** The ground ring covered the UTC day window. */
+  groundChecked: boolean;
+  /** Latest minute covered by a ground ring analysis, or null. */
+  groundCoverEndMs: number | null;
+  lookbackMinutes?: number;
+  finalizeDelayMinutes?: number;
+}
+
+/** Hints in [eventTime - lookback, eventTime], inclusive; oldest first. */
+export function positiveBayHintsInWindow(
+  eventTime: number,
+  hints: PositiveBayHint[],
+  lookbackMinutes = POSITIVE_BAY_HINT_LOOKBACK_MINUTES,
+): PositiveBayHint[] {
+  const from = eventTime - lookbackMinutes * MINUTE_MS;
+  return hints
+    .filter((hint) => Number.isFinite(hint.time) && hint.time >= from && hint.time <= eventTime)
+    .sort((a, b) => a.time - b.time);
+}
+
+/**
+ * Check events against hints. An event is "matched" as soon as a hint is inside
+ * the hit window. It is "unmatched" only when both sources are available, the
+ * ground ring covers event + delay and the event is at least delay minutes old.
+ * Otherwise the result is "pending".
+ */
+export function checkPositiveBayEvents(
+  events: number[],
+  hints: PositiveBayHint[],
+  options: PositiveBayCheckOptions,
+): PositiveBayEventCheck[] {
+  const lookback = options.lookbackMinutes ?? POSITIVE_BAY_HINT_LOOKBACK_MINUTES;
+  const delayMs = (options.finalizeDelayMinutes ?? POSITIVE_BAY_HINT_FINALIZE_MINUTES) * MINUTE_MS;
+  const unique = [...new Set(events)].filter((t) => Number.isFinite(t)).sort((a, b) => a - b);
+  return unique.map((eventTime) => {
+    const inside = positiveBayHintsInWindow(eventTime, hints, lookback);
+    const matched = inside.length > 0;
+    const complete =
+      options.onsetChecked &&
+      options.groundChecked &&
+      options.groundCoverEndMs !== null &&
+      options.nowMs >= eventTime + delayMs &&
+      options.groundCoverEndMs >= eventTime + delayMs;
+    const status: PositiveBayCheckStatus = matched ? "matched" : complete ? "unmatched" : "pending";
+    return { eventTime, status, matched, hints: inside };
+  });
+}
+
+/** Start of the UTC day (00:00 UTC) for a timestamp in ms. */
+export function utcDayStartMs(ms: number): number {
+  return Math.floor(ms / DAY_MS) * DAY_MS;
+}
+
+/** UTC day key YYYY-MM-DD for a timestamp in ms. */
+export function utcDayKey(ms: number): string {
+  return new Date(utcDayStartMs(ms)).toISOString().slice(0, 10);
+}
+
+export interface PositiveBayDaySummary {
+  dayStartMs: number;
+  total: number;
+  matched: number;
+  unmatched: number;
+  pending: number;
+}
+
+/** Day count of checks in the UTC day of nowMs (total = matched + unmatched + pending). */
+export function summarizePositiveBayDay(
+  checks: PositiveBayEventCheck[],
+  nowMs: number,
+): PositiveBayDaySummary {
+  const dayStartMs = utcDayStartMs(nowMs);
+  const dayEndMs = dayStartMs + DAY_MS;
+  const inDay = checks.filter((c) => c.eventTime >= dayStartMs && c.eventTime < dayEndMs);
+  return {
+    dayStartMs,
+    total: inDay.length,
+    matched: inDay.filter((c) => c.status === "matched").length,
+    unmatched: inDay.filter((c) => c.status === "unmatched").length,
+    pending: inDay.filter((c) => c.status === "pending").length,
+  };
+}
+
 export interface PositiveBayData {
   fetchedAt: string;
   series: PositiveBayStationSeries[];
@@ -358,6 +474,7 @@ function isoMinute(ms: number): string {
 async function fetchPositiveBayStation(
   meta: PositiveBayStation,
   nowMs: number,
+  windowMinutes: number,
 ): Promise<PositiveBayStationSeries> {
   const id = `${meta.code.toLowerCase()}/best-avail/PT1M/xyzf`;
   const infoRes = await fetch(`${HAPI}/info?id=${id}`, {
@@ -372,7 +489,7 @@ async function fetchPositiveBayStation(
     Math.floor(nowMs / MINUTE_MS) * MINUTE_MS,
     Math.floor(stopMs / MINUTE_MS) * MINUTE_MS,
   );
-  const startMs = endMs - (POSITIVE_BAY_WINDOW_MINUTES - 1) * MINUTE_MS;
+  const startMs = endMs - (windowMinutes - 1) * MINUTE_MS;
   const url =
     `${HAPI}/data?id=${id}` +
     `&time.min=${isoMinute(startMs)}&time.max=${isoMinute(endMs)}`;
@@ -398,10 +515,16 @@ async function fetchPositiveBayStation(
   return { code: meta.code, times, x };
 }
 
-/** Fetch the last POSITIVE_BAY_WINDOW_MINUTES (1-min X) for all six stations. */
-export async function fetchPositiveBay(nowMs = Date.now()): Promise<PositiveBayData> {
+/**
+ * Fetch the last windowMinutes (default POSITIVE_BAY_WINDOW_MINUTES) of 1-min X for
+ * all six stations. A longer window serves the UTC day count of the live match.
+ */
+export async function fetchPositiveBay(
+  nowMs = Date.now(),
+  windowMinutes = POSITIVE_BAY_WINDOW_MINUTES,
+): Promise<PositiveBayData> {
   const results = await Promise.allSettled(
-    POSITIVE_BAY_STATIONS.map((s) => fetchPositiveBayStation(s, nowMs)),
+    POSITIVE_BAY_STATIONS.map((s) => fetchPositiveBayStation(s, nowMs, windowMinutes)),
   );
   const series: PositiveBayStationSeries[] = [];
   const failed: { code: string; message: string }[] = [];

@@ -2,13 +2,21 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   analyzePositiveBay,
+  checkPositiveBayEvents,
   detectPositiveBayEvents,
   isNightSector,
   localMinutesOfDay,
   POSITIVE_BAY_DISPLAY_MINUTES,
+  POSITIVE_BAY_HINT_FINALIZE_MINUTES,
+  POSITIVE_BAY_HINT_LOOKBACK_MINUTES,
   POSITIVE_BAY_STATIONS,
   POSITIVE_BAY_THRESHOLD_NT,
+  positiveBayHintsInWindow,
   positiveBayState,
+  summarizePositiveBayDay,
+  utcDayKey,
+  utcDayStartMs,
+  type PositiveBayHint,
   type PositiveBayStationSeries,
 } from "../src/lib/positive-bay.ts";
 
@@ -164,4 +172,89 @@ test("missing recent station data leaves a gap instead of inventing values", () 
   assert.equal(state.indexNow, 0);
   assert.equal(state.active, false);
   assert.ok(state.ageMinutes !== null && Math.round(state.ageMinutes) === 20);
+});
+
+test("fixed hit window is 30 minutes and includes both ends", () => {
+  assert.equal(POSITIVE_BAY_HINT_LOOKBACK_MINUTES, 30);
+  assert.equal(POSITIVE_BAY_HINT_FINALIZE_MINUTES, 30);
+  const event = Date.parse("2026-06-01T12:00:00Z");
+  const hints: PositiveBayHint[] = [
+    { time: event - 30 * MINUTE, kind: "onset" },
+    { time: event, kind: "ground" },
+    { time: event - 30 * MINUTE - 1, kind: "onset" },
+    { time: event + 1, kind: "ground" },
+  ];
+  const inside = positiveBayHintsInWindow(event, hints);
+  assert.deepEqual(
+    inside.map((h) => [h.kind, h.time]),
+    [
+      ["onset", event - 30 * MINUTE],
+      ["ground", event],
+    ],
+  );
+});
+
+test("event check labels matched, unmatched and pending by source coverage and age", () => {
+  const event = Date.parse("2026-06-01T12:00:00Z");
+  const hint: PositiveBayHint = { time: event - 10 * MINUTE, kind: "onset", detail: "LightGBM 15 min 27 %" };
+  const base = {
+    onsetChecked: true,
+    groundChecked: true,
+    groundCoverEndMs: event + 30 * MINUTE,
+    nowMs: event + 30 * MINUTE,
+  };
+  const matched = checkPositiveBayEvents([event], [hint], base);
+  assert.equal(matched[0].status, "matched");
+  assert.equal(matched[0].matched, true);
+  assert.equal(matched[0].hints[0].detail, "LightGBM 15 min 27 %");
+
+  const later = { ...base, nowMs: event + 70 * MINUTE, groundCoverEndMs: event + 70 * MINUTE };
+  assert.equal(
+    checkPositiveBayEvents([event + 25 * MINUTE], [hint], later)[0].status,
+    "unmatched",
+  );
+
+  const pendingAge = checkPositiveBayEvents([event], [hint], { ...base, nowMs: event + 30 * MINUTE - 1 });
+  assert.equal(pendingAge[0].status, "matched"); // a found hint is already valid
+
+  const noHint = checkPositiveBayEvents([event], [], base);
+  assert.equal(noHint[0].status, "unmatched");
+  assert.equal(noHint[0].matched, false);
+
+  assert.equal(
+    checkPositiveBayEvents([event], [], { ...base, nowMs: event + 30 * MINUTE - 1 })[0].status,
+    "pending",
+  );
+  assert.equal(
+    checkPositiveBayEvents([event], [], { ...base, onsetChecked: false })[0].status,
+    "pending",
+  );
+  assert.equal(
+    checkPositiveBayEvents([event], [], { ...base, groundChecked: false })[0].status,
+    "pending",
+  );
+  assert.equal(
+    checkPositiveBayEvents([event], [], { ...base, groundCoverEndMs: event + 30 * MINUTE - 1 })[0].status,
+    "pending",
+  );
+});
+
+test("day count uses the UTC calendar day and keeps pending separate", () => {
+  const day = Date.parse("2026-06-01T00:00:00Z");
+  assert.equal(utcDayStartMs(day + 23 * 60 * MINUTE), day);
+  assert.equal(utcDayKey(day + 23 * 60 * MINUTE), "2026-06-01");
+  const now = day + 23 * 60 * MINUTE + 40 * MINUTE;
+  const checks = checkPositiveBayEvents(
+    [day - MINUTE, day + 10 * MINUTE, day + 2 * 60 * MINUTE, day + 23 * 60 * MINUTE, day + 24 * 60 * MINUTE + MINUTE],
+    [{ time: day + 5 * MINUTE, kind: "ground" }],
+    { nowMs: now, onsetChecked: true, groundChecked: true, groundCoverEndMs: now },
+  );
+  // The first event is from the previous day, the last one from the next day.
+  assert.deepEqual(summarizePositiveBayDay(checks, now), {
+    dayStartMs: day,
+    total: 3,
+    matched: 1,
+    unmatched: 2,
+    pending: 0,
+  });
 });

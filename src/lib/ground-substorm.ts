@@ -264,7 +264,11 @@ function isoMinute(ms: number): string {
   return new Date(ms).toISOString().slice(0, 19) + "Z";
 }
 
-async function fetchRingStation(meta: RingStation, nowMs: number): Promise<RingStationSeries> {
+async function fetchRingStation(
+  meta: RingStation,
+  nowMs: number,
+  windowMinutes: number,
+): Promise<RingStationSeries> {
   const id = `${meta.code.toLowerCase()}/best-avail/PT1M/xyzf`;
   const infoRes = await fetch(`${HAPI}/info?id=${id}`, {
     cache: "no-store",
@@ -275,7 +279,7 @@ async function fetchRingStation(meta: RingStation, nowMs: number): Promise<RingS
   const stopMs = info.stopDate ? Date.parse(info.stopDate) : NaN;
   if (!Number.isFinite(stopMs)) throw new Error("Kein Datenende gemeldet");
   const endMs = Math.min(Math.floor(nowMs / MINUTE_MS) * MINUTE_MS, Math.floor(stopMs / MINUTE_MS) * MINUTE_MS);
-  const startMs = endMs - (RING_WINDOW_MINUTES - 1) * MINUTE_MS;
+  const startMs = endMs - (windowMinutes - 1) * MINUTE_MS;
   const url =
     `${HAPI}/data?id=${id}` +
     `&time.min=${isoMinute(startMs)}&time.max=${isoMinute(endMs)}`;
@@ -307,10 +311,16 @@ export interface GroundRingData {
   failed: { code: string; message: string }[];
 }
 
-/** Fetch the last RING_WINDOW_MINUTES (1-min X) for all ring stations. */
-export async function fetchGroundRing(nowMs = Date.now()): Promise<GroundRingData> {
+/**
+ * Fetch the last windowMinutes (default RING_WINDOW_MINUTES) of 1-min X for all
+ * ring stations. A longer window serves the UTC day match of the positive-bay card.
+ */
+export async function fetchGroundRing(
+  nowMs = Date.now(),
+  windowMinutes = RING_WINDOW_MINUTES,
+): Promise<GroundRingData> {
   const results = await Promise.allSettled(
-    RING_STATIONS.map((s) => fetchRingStation(s, nowMs)),
+    RING_STATIONS.map((s) => fetchRingStation(s, nowMs, windowMinutes)),
   );
   const series: RingStationSeries[] = [];
   const failed: { code: string; message: string }[] = [];
