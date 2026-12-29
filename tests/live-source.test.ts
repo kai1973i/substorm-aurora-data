@@ -95,8 +95,7 @@ test("source selection uses only active SOLAR1/ACE rows and ignores extreme inac
 
   // Active ACE backup rows with extreme values exist during the whole period,
   // but SOLAR1 is fresh and primary, so ACE must not be touched.
-  const ace = sourceSeries(BASE, 70, "ACE", 13).mag.map((row, i) => {
-    const t = BASE + i * STEP;
+  const ace = sourceSeries(BASE, 70, "ACE", 13).mag.map((row) => {
     return {
       ...row,
       by_gsm: 500,
