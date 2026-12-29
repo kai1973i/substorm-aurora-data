@@ -3,9 +3,12 @@
  * latitude band (auroral-zone chain).
  *
  * Method (see VALIDATION.md, "Bodenbasierte Substurmerkennung"):
- * - Seven INTERMAGNET observatories at 62.9-68.9 degrees dipole geomagnetic
- *   latitude (pole 80.85 N, 72.76 W), spread over longitudes from Alaska to
- *   Europe (about 63-69 degrees geomagnetic latitude, "one latitude ring").
+ * - Stations at 62.9-68.9 degrees dipole geomagnetic latitude (pole 80.85 N,
+ *   72.76 W), spread over longitudes from Alaska to Europe (about 63-69
+ *   degrees geomagnetic latitude, "one latitude ring"). The station catalog
+ *   (historical 2016 ring and live ring with sources) is data and lives in
+ *   public/data/ground-ring-stations.json; live fetching and parsing are
+ *   PWA-owned and not part of this shared core.
  * - For each station and minute t, deltaX(t) = X(t) - median(X over
  *   [t-120 min, t-60 min]). The 60-minute lag keeps the onset bay itself out
  *   of the reference.
@@ -13,10 +16,11 @@
  *   envelope, similar to the IL index of Newell & Gjerloev 2011). At least
  *   3 stations must have valid data.
  * - Ground onsets use the Newell & Gjerloev (2011) onset criteria (the same
- *   rules as for AL in scripts/evaluate-live-log.mts) applied to IL.
+ *   rules as for AL in scripts/evaluate-live-log.mts) applied to IL. In
+ *   addition, at least two stations must drop by more than 15 nT within
+ *   1-3 minutes around the onset, so a single-station outlier cannot trigger
+ *   a ground onset.
  *
- * Data: INTERMAGNET best-avail 1-min X (geographic north, xyzf) through the
- * BGS GIN HAPI service (https://imag-data.bgs.ac.uk/GIN_V1/hapi, CORS *).
  * Data are provisional. The detection is independent of the solar-wind
  * forecast probability and is not an official warning.
  */
@@ -30,27 +34,20 @@ export interface RingStation {
   geomagLatitude: number;
 }
 
-export const RING_STATIONS: RingStation[] = [
-  { code: "CMO", name: "College, Alaska", latitude: 64.874, longitude: -147.86, geomagLatitude: 65.7 },
-  { code: "YKC", name: "Yellowknife, Kanada", latitude: 62.48, longitude: -114.48, geomagLatitude: 68.5 },
-  { code: "FCC", name: "Fort Churchill, Kanada", latitude: 58.759, longitude: -94.088, geomagLatitude: 67.1 },
-  { code: "NAQ", name: "Narsarsuaq, Grönland", latitude: 61.17, longitude: -45.43, geomagLatitude: 68.9 },
-  { code: "ABK", name: "Abisko, Schweden", latitude: 68.358, longitude: 18.823, geomagLatitude: 66.4 },
-  { code: "LYC", name: "Lycksele, Schweden", latitude: 64.612, longitude: 18.748, geomagLatitude: 62.9 },
-  { code: "SOD", name: "Sodankylä, Finnland", latitude: 67.37, longitude: 26.63, geomagLatitude: 64.3 },
-];
-
 export const RING_BASELINE_FROM_MIN = 120;
 export const RING_BASELINE_TO_MIN = 60;
 export const RING_MIN_BASELINE_VALUES = 30;
 export const RING_MIN_STATIONS = 3;
+/** Minimum number of stations that must drop to confirm a ground onset. */
+export const RING_ONSET_CONFIRM_STATIONS = 2;
+/** Minimum station drop (nT) within 1-3 minutes for onset confirmation. */
+export const RING_ONSET_CONFIRM_DROP_NT = 15;
 export const RING_WINDOW_MINUTES = 360;
 export const RING_DISPLAY_MINUTES = 180;
 /** An onset counts as "recent" for this many minutes. */
 export const ONSET_RECENT_MINUTES = 90;
 
 const MINUTE_MS = 60_000;
-const HAPI = "https://imag-data.bgs.ac.uk/GIN_V1/hapi";
 
 export interface RingStationSeries {
   code: string;
@@ -91,9 +88,14 @@ function median(values: number[]): number {
  * Newell & Gjerloev (2011) onset criteria on a 1-min series (e.g. AL or IL):
  * decrease by more than 15/30/45 nT in 1/2/3 minutes and a mean decrease of
  * more than 100 nT over the following 26 minutes. At least 21 of the 26
- * minutes must be valid. 30-minute refractory period.
+ * minutes must be valid. 30-minute refractory period. An optional confirm
+ * callback can reject a candidate (for example a single-station outlier).
  */
-export function detectOnsets(times: number[], values: (number | null)[]): number[] {
+export function detectOnsets(
+  times: number[],
+  values: (number | null)[],
+  confirm?: (index: number) => boolean,
+): number[] {
   const onsets: number[] = [];
   let last = -Infinity;
   const n = Math.min(times.length, values.length);
@@ -115,7 +117,7 @@ export function detectOnsets(times: number[], values: (number | null)[]): number
           cnt++;
         }
       }
-      if (cnt >= 21 && sum / cnt - a0 < -100) {
+      if (cnt >= 21 && sum / cnt - a0 < -100 && (!confirm || confirm(i))) {
         const t = times[i];
         if (t - last >= 30 * MINUTE_MS) {
           onsets.push(t);
@@ -125,6 +127,28 @@ export function detectOnsets(times: number[], values: (number | null)[]): number
     }
   }
   return onsets;
+}
+
+/** Stations with a drop of more than RING_ONSET_CONFIRM_DROP_NT in 1-3 min. */
+function countDroppingStations(
+  active: { code: string; d: (number | null)[] }[],
+  index: number,
+): number {
+  let count = 0;
+  for (const station of active) {
+    const start = station.d[index];
+    if (start === null) continue;
+    let drops = false;
+    for (let k = 1; k <= 3; k++) {
+      const later = station.d[index + k];
+      if (later !== null && later - start < -RING_ONSET_CONFIRM_DROP_NT) {
+        drops = true;
+        break;
+      }
+    }
+    if (drops) count++;
+  }
+  return count;
 }
 
 /**
@@ -219,7 +243,11 @@ export function analyzeRing(
     lowest,
     stationCount,
     delta,
-    onsets: detectOnsets(times, il),
+    onsets: detectOnsets(
+      times,
+      il,
+      (i) => countDroppingStations(active, i) >= RING_ONSET_CONFIRM_STATIONS,
+    ),
     usedStations,
     lastValidIndex,
   };
@@ -258,81 +286,4 @@ export function ringState(analysis: RingAnalysis, nowMs: number): RingState {
     lastOnset,
     active,
   };
-}
-
-function isoMinute(ms: number): string {
-  return new Date(ms).toISOString().slice(0, 19) + "Z";
-}
-
-async function fetchRingStation(
-  meta: RingStation,
-  nowMs: number,
-  windowMinutes: number,
-): Promise<RingStationSeries> {
-  const id = `${meta.code.toLowerCase()}/best-avail/PT1M/xyzf`;
-  const infoRes = await fetch(`${HAPI}/info?id=${id}`, {
-    cache: "no-store",
-    signal: AbortSignal.timeout(15_000),
-  });
-  if (!infoRes.ok) throw new Error(`HTTP ${infoRes.status} (Info)`);
-  const info = (await infoRes.json()) as { stopDate?: string };
-  const stopMs = info.stopDate ? Date.parse(info.stopDate) : NaN;
-  if (!Number.isFinite(stopMs)) throw new Error("Kein Datenende gemeldet");
-  const endMs = Math.min(Math.floor(nowMs / MINUTE_MS) * MINUTE_MS, Math.floor(stopMs / MINUTE_MS) * MINUTE_MS);
-  const startMs = endMs - (windowMinutes - 1) * MINUTE_MS;
-  const url =
-    `${HAPI}/data?id=${id}` +
-    `&time.min=${isoMinute(startMs)}&time.max=${isoMinute(endMs)}`;
-  const res = await fetch(url, {
-    cache: "no-store",
-    signal: AbortSignal.timeout(20_000),
-  });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const text = await res.text();
-  const times: number[] = [];
-  const x: number[] = [];
-  for (const line of text.split(/\r?\n/)) {
-    if (!/^\d{4}-/.test(line)) continue;
-    const p = line.split(",");
-    const t = Date.parse(p[0]);
-    const v = Number(p[1]);
-    if (Number.isFinite(t) && Number.isFinite(v) && Math.abs(v) < 90_000) {
-      times.push(t);
-      x.push(v);
-    }
-  }
-  if (times.length < 30) throw new Error("Zu wenige gültige Werte");
-  return { code: meta.code, times, x };
-}
-
-export interface GroundRingData {
-  fetchedAt: string;
-  series: RingStationSeries[];
-  failed: { code: string; message: string }[];
-}
-
-/**
- * Fetch the last windowMinutes (default RING_WINDOW_MINUTES) of 1-min X for all
- * ring stations. A longer window serves the UTC day match of the positive-bay card.
- */
-export async function fetchGroundRing(
-  nowMs = Date.now(),
-  windowMinutes = RING_WINDOW_MINUTES,
-): Promise<GroundRingData> {
-  const results = await Promise.allSettled(
-    RING_STATIONS.map((s) => fetchRingStation(s, nowMs, windowMinutes)),
-  );
-  const series: RingStationSeries[] = [];
-  const failed: { code: string; message: string }[] = [];
-  results.forEach((r, i) => {
-    if (r.status === "fulfilled") {
-      series.push(r.value);
-    } else {
-      failed.push({
-        code: RING_STATIONS[i].code,
-        message: r.reason instanceof Error ? r.reason.message : "Fehler",
-      });
-    }
-  });
-  return { fetchedAt: new Date().toISOString(), series, failed };
 }

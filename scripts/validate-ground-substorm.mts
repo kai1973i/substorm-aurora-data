@@ -23,6 +23,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   analyzeRing,
   detectOnsets,
@@ -30,10 +31,20 @@ import {
   RING_BASELINE_TO_MIN,
   RING_MIN_BASELINE_VALUES,
   RING_MIN_STATIONS,
-  RING_STATIONS,
+  RING_ONSET_CONFIRM_DROP_NT,
+  RING_ONSET_CONFIRM_STATIONS,
+  type RingStation,
   type RingStationSeries,
 } from "../src/lib/ground-substorm.ts";
 import { yearlyFileOverlapsHoldout } from "../src/lib/holdout-guard.ts";
+
+const STATION_CATALOG = JSON.parse(
+  readFileSync(
+    join(dirname(fileURLToPath(import.meta.url)), "..", "public/data/ground-ring-stations.json"),
+    "utf8",
+  ),
+) as { historical2016: RingStation[] };
+const RING_STATIONS = STATION_CATALOG.historical2016;
 
 function arg(name: string, fallback: string): string {
   const i = process.argv.indexOf(`--${name}`);
@@ -239,7 +250,9 @@ const result = {
     baselineToMin: RING_BASELINE_TO_MIN,
     minBaselineValues: RING_MIN_BASELINE_VALUES,
     minStations: RING_MIN_STATIONS,
-    onsetCriteria: "Newell & Gjerloev (2011) on IL: -15/-30/-45 nT in 1/2/3 min, mean decrease > 100 nT over next 26 min (>= 21 valid), refractory 30 min",
+    onsetConfirmStations: RING_ONSET_CONFIRM_STATIONS,
+    onsetConfirmDropNt: RING_ONSET_CONFIRM_DROP_NT,
+    onsetCriteria: "Newell & Gjerloev (2011) on IL: -15/-30/-45 nT in 1/2/3 min, mean decrease > 100 nT over next 26 min (>= 21 valid), refractory 30 min; confirmed only if at least 2 stations drop > 15 nT within 1-3 min",
     matchWindowMin: MATCH_MIN,
   },
   coverage: {

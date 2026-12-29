@@ -25,7 +25,7 @@ Dieses Repository ist die Quelle für die Datenstände der PWA
   - Vergleiche: `compare-magnetometer-index.mts`, `compare-sml-al.mjs`, `compare-supermag.mts`, `compare-supermag-phase2.mts`
   - Hilfsdateien: `scripts/lib/nc4-mini.ts`, `scripts/lib/legacy-live-pipeline.ts`, `scripts/lib/oval-satellite-data.mjs`, `scripts/lib/release-manifest.ts`, `scripts/aacgm_to_cgm.c`, `scripts/lib/aacgm_mlt_fast.c`
 - `public/models/`: Modellartefakte und Manifeste für Onset (6 Booster) und Aktivität (4 Booster).
-- `public/data/`: PWA-Daten, reine Berichte, Sturmarchiv und die drei täglich aktualisierten Prüfdateien.
+- `public/data/`: PWA-Daten, reine Berichte, Sturmarchiv und die drei täglich aktualisierten Prüfdateien. Die Stationsdaten des Breitengrad-Rings stehen als Daten in `public/data/ground-ring-stations.json` (historischer Ring 2016 und Live-Ring mit Quellen und Reserve); der Live-Abruf und die Anzeige liegen in der PWA.
 - `.github/workflows/`: `live-check.yml`, `onset-check.yml`, `activity-check.yml`, `validate.yml`, `release.yml`.
 - `tests/`: Daten-, Sperr-, Datenschutz-, Manifest- und Vertragstests.
 - `core-manifest.json`: Liste des gemeinsamen Kerns mit Pfad, Größe und SHA-256.
@@ -41,7 +41,7 @@ Die PWA-Skripte `bump-version.mts`, `generate-pwa-icons.mjs`, `build-cgm-grid.mt
 - `public/models/` (Onset- und Aktivitätsmodelle samt Manifesten und README)
 - `public/data/storms/` (Index und Sturmdateien)
 - `public/data/places.json`, `gem-2000-10.json`, `onset-holdout.json`, `activity-check.json`
-- `public/data/validation-model.json`, `validation-oval-satellite-all.json`, `validation-ground-substorm.json`
+- `public/data/validation-model.json`, `validation-oval-satellite-all.json`, `validation-ground-substorm.json`, `ground-ring-stations.json`
 
 **Täglich aktualisiert, Laufzeitabruf mit Einbaustand als Rückfall (nicht im Release-Manifest):**
 
@@ -80,8 +80,9 @@ Die Tests prüfen:
 2. Release-Manifest: nur erlaubte PWA-Dateien, keine reinen Berichte, keine täglichen Prüfdateien, Hashes stimmen.
 3. Testfenster: Guard-Konstanten und Laufzeitschutz vor Abrufen; `evaluate-onset-log` und `evaluate-activity-log` schreiben `test_locked` ohne OMNI-Abruf.
 4. Datenschutz/Form: keine lokalen absoluten Pfade in `public/**/*.json`, keine Rohdateien (`omni_min*.asc`), keine lokalen Pfade in öffentlichen Fehlermeldungen.
-5. Vertragsschemas: `live-source-validation/2`, `onset-archive/1`, `activity-archive/1`, `onset-live-verification/1`, `activity-verification/1`, `activity_horizon_live_models_v2`.
-6. Log-Betrieb: 15-Minuten-Takt, 32 Tage Aufbewahrung, nur Schreibzugriff auf die Daten des eigenen Repos.
+5. Breitengrad-Ring: Stationskatalog (historischer Ring 2016, Live-Ring mit 5 BGS- und 4 NRCan-Stationen, Reserve FCC02) und Onset-Bestätigung durch mindestens zwei abfallende Stationen.
+6. Vertragsschemas: `live-source-validation/2`, `onset-archive/1`, `activity-archive/1`, `onset-live-verification/1`, `activity-verification/1`, `activity_horizon_live_models_v2`.
+7. Log-Betrieb: 15-Minuten-Takt, 32 Tage Aufbewahrung, nur Schreibzugriff auf die Daten des eigenen Repos.
 
 ## Workflows
 

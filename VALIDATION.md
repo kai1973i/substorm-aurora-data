@@ -47,10 +47,12 @@ frühere Prüfung erhalten.
   (413/433 = 95,4 % bei 30 min Füllung, eine 40-min-Lücke bleibt eine Unterbrechung).
 - Operative Prüfung: Workflow und Auswertung sind eingebaut und lokal getestet; auf GitHub
   müssen sie noch laufen. Bis genügend Vorhersagen vorliegen, zeigt die App keine Kennzahlen.
-- Boden-Substurmerkennung (Breitengrad-Ring, 7 Stationen, 63–69° geomagnetische Breite), Test
-  2016 gegen AL-Onsets: 47,4 % der AL-Onsets innerhalb von ±15 min erkannt (758/1 600),
-  65,8 % der Boden-Onsets passen zu einem AL-Onset (757/1 151), Median-Zeitversatz 0 min,
-  Korrelation IL–AL 0,74. Unabhängig vom Wahrscheinlichkeitsmodell.
+- Boden-Substurmerkennung (Breitengrad-Ring, 7 Stationen im Testjahr 2016, live 9 Stationen
+  an 8 Standorten, 63–69° geomagnetische Breite), Test 2016 gegen AL-Onsets mit
+  Onset-Bestätigung durch mindestens zwei abfallende Stationen: 44,4 % der AL-Onsets
+  innerhalb von ±15 min erkannt (710/1 600), 67,6 % der Boden-Onsets passen zu einem
+  AL-Onset (709/1 049), Median-Zeitversatz 0 min, Korrelation IL–AL 0,74. Unabhängig vom
+  Wahrscheinlichkeitsmodell.
 - Gegenprobe Stürme G1–G5 2023–2026 (179 Stürme ab Kp 5−, nach Stufe): WINDMI am
   zuverlässigsten bei G2/G3 (Median-ARV 0,83/0,82, Median-r 0,68/0,66, ARV ≤ 1 bei 67 %/72 %),
   bei G1 schwächer (Median-ARV 0,98, 52 %), bei G4/G5 unzuverlässig (G4 Median 0,83 mit
@@ -1477,15 +1479,19 @@ Bodenmagnetometer.
   Stationsauswahl, 2-Stunden-Kurve, Fehlermeldungen je Quelle und automatischer Aktualisierung
   alle 2 Minuten.
 - Die drei Netze dienen der **Anzeige** der lokalen Unruhe (ΔX). Zusätzlich nutzt die
-  **Boden-Substurmerkennung** einen eigenen Breitengrad-Ring aus sieben INTERMAGNET-Stationen
-  (Abschnitt „Bodenbasierte Substurmerkennung mit einem Breitengrad-Ring“). Weder Anzeige noch
-  Boden-Erkennung fließen in die Substurm-Wahrscheinlichkeit oder in WINDMI ein. Die spätere
+  **Boden-Substurmerkennung** einen eigenen Breitengrad-Ring (Abschnitt „Bodenbasierte
+  Substurmerkennung mit einem Breitengrad-Ring“). Der Test 2016 nutzt sieben BGS-Stationen;
+  der Live-Ring hat neun Stationen an acht Standorten (fünf BGS, vier NRCan, davon FCC02 als
+  Reserve am Standort Fort Churchill). Die Stationsdaten stehen in
+  `public/data/ground-ring-stations.json`, die Analyse im Kern und der Live-Abruf samt Anzeige
+  in der PWA. Weder Anzeige noch Boden-Erkennung fließen in die Substurm-Wahrscheinlichkeit
+  oder in WINDMI ein. Die spätere
   Offline-Prüfung einer 30-Minuten-Unruhe-Kennzahl (Abschnitt unten) fand für das
   Wahrscheinlichkeitsmodell keinen Nutzen; die Boden-Erkennung ist davon unabhängig.
 - Pflicht zur Namensnennung: Finnish Meteorological Institute (CC BY 4.0), USGS Geomagnetism
-  Program (Public Domain) und INTERMAGNET mit den Observatorien SOD, KIR, ABK, LYC, HRN und den
-  sieben Stationen des Breitengrad-Rings (CMO, YKC, FCC, NAQ, ABK, LYC, SOD). Die Daten sind
-  vorläufig; die App bleibt kein amtlicher Warndienst.
+  Program (Public Domain), INTERMAGNET mit den Observatorien SOD, KIR, ABK, LYC, HRN und den
+  Stationen des Breitengrad-Rings sowie Natural Resources Canada (NRCan) für FCC, FCC02, SNK
+  und YKC02. Die Daten sind vorläufig; die App bleibt kein amtlicher Warndienst.
 
 ## Bodenbasierte Substurmerkennung mit einem Breitengrad-Ring (Test 2016)
 
@@ -1495,7 +1501,7 @@ die untere Einhüllende der horizontalen Störungen mehrerer Stationen im Polarl
 Die Erkennung ist unabhängig von der Wahrscheinlichkeit aus dem Sonnenwind und ändert weder
 `src/lib/probabilistic.ts` noch WINDMI.
 
-**Stationen (INTERMAGNET, 1-Minuten-X, „best-avail“ xyzf über BGS GIN/HAPI):**
+**Stationen im Testjahr 2016 (INTERMAGNET, 1-Minuten-X, „best-avail“ xyzf über BGS GIN/HAPI):**
 
 | Code | Ort | Geografisch | Geomag. Breite (Dipol) | Länge |
 | --- | --- | --- | ---: | ---: |
@@ -1513,7 +1519,18 @@ lokalen Sichtbarkeit). Die sieben Stationen liegen bei 62,9–68,9° geomagnetis
 Koordinaten aus `https://imag-data.bgs.ac.uk/GIN_V1/GINForms2?request=ObservatoryDetails`
 (abgerufen am 19.12.2026).
 
-**Methode (kausal, `src/lib/ground-substorm.ts`):**
+Der **Live-Ring** wird vollständig aus dem Stationskatalog
+`public/data/ground-ring-stations.json` gelesen (Daten, nicht Code im PWA-Anteil). Er enthält
+fünf BGS-Stationen (CMO, NAQ, ABK, LYC, SOD) und vier NRCan-Stationen (YKC02, FCC, FCC02,
+SNK; FDSN C2 R0 UFX, miniSEED). **YKC02** ersetzt BGS YKC, das seit 17.12.2026 keine neuen
+Werte lieferte; **FCC** kam über NRCan zurück, nachdem BGS FCC am 28.12.2026 um 20:08 UTC
+stehenblieb. **FCC02** ist das Zweitgerät am selben Standort wie FCC (67,1° geomagnetisch)
+und dient als Reserve über der Pflichtzahl von 3 Stationen. Die übrigen NRCan-Kandidaten
+BLC/BLC02, IQA/IQA02 und CBB liegen mit 72–76° außerhalb des 63–69°-Rings. Live-Abruf,
+miniSEED-Parser und Anzeige sind PWA-eigen; die Stationen und ihre Herkunft sind Daten aus
+diesem Repository.
+
+**Methode (kausal, `src/lib/ground-substorm.ts`; Live-Abruf in der PWA):**
 
 - Pro Station und Minute t: ΔX(t) = X(t) − Median(X über [t − 120 min, t − 60 min]).
   Mindestens 30 gültige Werte im 61-Werte-Fenster; der Abstand von 60 min hält die
@@ -1526,10 +1543,19 @@ Koordinaten aus `https://imag-data.bgs.ac.uk/GIN_V1/GINForms2?request=Observator
   Abnahme um mehr als 100 nT in den folgenden 26 min (mindestens 21 gültige Werte), 30 min
   Sperrzeit. Ein Onset wird also erst nach etwa 30 min bestätigt; die gemeldete Zeit ist der
   Beginn des Abfalls.
-- Live-Anzeige: 6-Stunden-Fenster, IL-Kurve über 3 h, Status (Onset in den letzten 90 min bis
-  zum letzten gültigen Wert), Liste der Onsets und ΔX je Station. Fehlende oder verspätete
-  Stationen fallen automatisch aus dem Index; der letzte gemeinsame Wert wird mit Alter
-  angezeigt. Aktualisierung alle 2 Minuten.
+- Onset-Bestätigung: Zusätzlich müssen mindestens zwei Stationen innerhalb von 1–3 min um
+  mehr als 15 nT abfallen (`RING_ONSET_CONFIRM_STATIONS = 2`,
+  `RING_ONSET_CONFIRM_DROP_NT = 15`). Ein Ausreißer oder Defekt einer einzelnen Station löst
+  damit keinen Onset mehr aus.
+- Live-Anzeige: 6-Stunden-Fenster, IL-Kurve über 3 h mit schattierten Datenlücken, Status
+  (Onset in den letzten 90 min bis zum letzten gültigen Wert), Liste der Onsets, Stationen am
+  aktuellen Index (getrennt von den Stationen im Analysefenster), Werteabdeckung je Station
+  über 3 h und ΔX je Station. Fehlende oder verspätete Stationen fallen automatisch aus dem
+  Index; ist der Index älter als 10 min oder trägt nur die Pflichtzahl von 3 Stationen, warnt
+  die Anzeige. Der große Ausfallalarm bleibt bei 90 min. Aktualisierung alle 2 Minuten.
+  BGS-Informationen werden 10 min zwischengespeichert; vorübergehende BGS-Fehler (429, 5xx,
+  Netz, Zeitüberschreitung) werden bis zu zweimal wiederholt und als „temporär“ von
+  „Datenende“ getrennt.
 
 **Daten und Prüfung:**
 
@@ -1547,29 +1573,33 @@ Koordinaten aus `https://imag-data.bgs.ac.uk/GIN_V1/GINForms2?request=Observator
 | Kennzahl | Wert |
 | --- | ---: |
 | Auswertbare AL-Onsets | 1 600 |
-| Davon mit Boden-Onset ±15 min erkannt | 758 (47,4 %) |
-| Boden-Onsets insgesamt | 1 151 |
-| Davon mit AL-Onset ±15 min | 757 (65,8 %) |
+| Davon mit Boden-Onset ±15 min erkannt | 710 (44,4 %) |
+| Boden-Onsets insgesamt | 1 049 |
+| Davon mit AL-Onset ±15 min | 709 (67,6 %) |
 | Median Zeitversatz Boden minus AL | 0 min |
 | Korrelation IL–AL | 0,739 |
-| Gültige IL-Minuten | 526 908 (99,97 %) |
+| Gültige IL-Minuten | 526 920 (99,98 %) |
 
-Gültige ΔX-Anteile der Stationen: CMO 99,9 %, YKC 99,6 %, FCC 97,8 %, NAQ 99,96 %, ABK 99,97 %,
-LYC 99,97 %, SOD 99,97 %. Monatliche Trefferquote 33,8 % (Dezember) bis 54,6 % (Juli);
-Korrelation je Monat 0,68–0,79.
+Gültige ΔX-Anteile der Stationen: CMO 99,9 %, YKC 99,6 %, FCC 97,8 %, NAQ 99,97 %, ABK 99,98 %,
+LYC 99,98 %, SOD 99,98 %. Monatliche Trefferquote 33,1 % (Dezember) bis 49,5 % (Juli);
+Korrelation je Monat 0,68–0,79. Die Onset-Bestätigung entfernt 102 der 1 151 bisherigen
+Boden-Onsets, darunter 48 Treffer und 54 Onsets ohne AL-Bezug: Die Trefferquote sinkt von
+47,4 % auf 44,4 %, die Präzision steigt von 65,8 % auf 67,6 %.
 
 **Einordnung:**
 
-- IL aus sieben Stationen ist nur eine Näherung des globalen AL (das aus mehr Stationen und
-  mit ruhigem Tagesgang-Baseline gebildet wird). Deshalb liegt die Korrelation bei 0,74 und
+- IL aus sieben Stationen im Testjahr 2016 (live neun Stationen an acht Standorten) ist nur
+  eine Näherung des globalen AL (das aus mehr Stationen und mit ruhigem Tagesgang-Baseline
+  gebildet wird). Deshalb liegt die Korrelation bei 0,74 und
   nicht höher; ein Teil der AL-Onsets findet in Längensektoren statt, die der Ring nicht
   abdeckt (Asien, Südatlantik).
 - Die 30-Minuten-Bestätigung und der 30-min-Abstand zur Baseline führen zu einer Mindestlatenz;
   die gemeldete Onset-Zeit passt im Median auf 0 min zu AL, die Bestätigung erfolgt aber erst
   nach etwa 30 min.
-- 394 Boden-Onsets (34 %) haben keinen AL-Onset innerhalb von ±15 min. Das können lokale
-  Buchten, Fehlalarme durch einzelne Stationen oder Onsets sein, die die AL-Kriterien nicht
-  erfüllen. Die Erkennung ist kein amtlicher Nachweis.
+- 340 Boden-Onsets (32 %) haben keinen AL-Onset innerhalb von ±15 min. Das können lokale
+  Buchten oder Onsets sein, die die AL-Kriterien nicht erfüllen. Die Onset-Bestätigung durch
+  mindestens zwei abfallende Stationen entfernt Ausreißer einer einzelnen Station; die
+  Erkennung bleibt kein amtlicher Nachweis.
 - Einzelne Stationen melden zeitweise verspätet: am 19.12.2026 endeten YKC und FCC etwa 1–1,5 Tage
   früher als die übrigen Stationen; im laufenden Betrieb werden sie dann nicht verwendet.
 - Reproduktion: `node --experimental-strip-types scripts/validate-ground-substorm.mts
@@ -1582,7 +1612,7 @@ Der Positivbucht-Index ist eine unabhängige, **nachträgliche** Bestätigung vo
 Er nutzt nur Bodenmagnetometer in mittleren Breiten nahe lokaler Mitternacht und fließt nicht
 in das Wahrscheinlichkeitsmodell, WINDMI oder die Onset-Modelle ein.
 
-**Stationen (INTERMAGNET, 1-Minuten-X, „best-avail“ xyzf über BGS GIN/HAPI):**
+**Stationen im Testjahr 2016 (INTERMAGNET, 1-Minuten-X, „best-avail“ xyzf über BGS GIN/HAPI):**
 
 | Code | Ort | Geografisch | Länge |
 | --- | --- | ---: | ---: |

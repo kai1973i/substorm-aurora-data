@@ -80,6 +80,7 @@ test("release manifest pins the allowed PWA snapshot and the locked test window"
     "public/data/activity-check.json",
     "public/data/validation-model.json",
     "public/data/validation-oval-satellite-all.json",
+    "public/data/ground-ring-stations.json",
     "public/data/validation-ground-substorm.json",
     "public/data/validation-positive-bay.json",
   ]) {
@@ -99,7 +100,7 @@ test("release manifest pins the allowed PWA snapshot and the locked test window"
     assert.match(file.sha256, /^[0-9a-f]{64}$/);
     assert.ok(file.bytes > 0);
   }
-  assert.equal(PWA_DATA_ROOT_FILES.length, 8);
+  assert.equal(PWA_DATA_ROOT_FILES.length, 9);
 });
 
 test("release tag and allowed PWA path validation reject bad input", () => {

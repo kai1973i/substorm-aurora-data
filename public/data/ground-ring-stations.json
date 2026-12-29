@@ -1,0 +1,138 @@
+{
+  "schema": "ground-ring-stations/1",
+  "updatedAt": "2026-12-29",
+  "historical2016": [
+    {
+      "code": "CMO",
+      "name": "College, Alaska",
+      "latitude": 64.874,
+      "longitude": -147.86,
+      "geomagLatitude": 65.7
+    },
+    {
+      "code": "YKC",
+      "name": "Yellowknife, Kanada",
+      "latitude": 62.48,
+      "longitude": -114.48,
+      "geomagLatitude": 68.5
+    },
+    {
+      "code": "FCC",
+      "name": "Fort Churchill, Kanada",
+      "latitude": 58.759,
+      "longitude": -94.088,
+      "geomagLatitude": 67.1
+    },
+    {
+      "code": "NAQ",
+      "name": "Narsarsuaq, Grönland",
+      "latitude": 61.17,
+      "longitude": -45.43,
+      "geomagLatitude": 68.9
+    },
+    {
+      "code": "ABK",
+      "name": "Abisko, Schweden",
+      "latitude": 68.358,
+      "longitude": 18.823,
+      "geomagLatitude": 66.4
+    },
+    {
+      "code": "LYC",
+      "name": "Lycksele, Schweden",
+      "latitude": 64.612,
+      "longitude": 18.748,
+      "geomagLatitude": 62.9
+    },
+    {
+      "code": "SOD",
+      "name": "Sodankylä, Finnland",
+      "latitude": 67.37,
+      "longitude": 26.63,
+      "geomagLatitude": 64.3
+    }
+  ],
+  "live": [
+    {
+      "code": "CMO",
+      "name": "College, Alaska",
+      "latitude": 64.874,
+      "longitude": -147.86,
+      "geomagLatitude": 65.7,
+      "source": "bgs",
+      "role": "ring"
+    },
+    {
+      "code": "YKC02",
+      "name": "Yellowknife, Kanada",
+      "latitude": 62.48,
+      "longitude": -114.48,
+      "geomagLatitude": 68.5,
+      "source": "nrcan",
+      "role": "ring"
+    },
+    {
+      "code": "FCC",
+      "name": "Fort Churchill, Kanada",
+      "latitude": 58.759,
+      "longitude": -94.088,
+      "geomagLatitude": 67.1,
+      "source": "nrcan",
+      "role": "ring"
+    },
+    {
+      "code": "FCC02",
+      "name": "Fort Churchill, Kanada",
+      "latitude": 58.759,
+      "longitude": -94.088,
+      "geomagLatitude": 67.1,
+      "source": "nrcan",
+      "role": "reserve"
+    },
+    {
+      "code": "SNK",
+      "name": "Sanikiluaq, Kanada",
+      "latitude": 56.5,
+      "longitude": -79.2,
+      "geomagLatitude": 65.6,
+      "source": "nrcan",
+      "role": "ring"
+    },
+    {
+      "code": "NAQ",
+      "name": "Narsarsuaq, Grönland",
+      "latitude": 61.17,
+      "longitude": -45.43,
+      "geomagLatitude": 68.9,
+      "source": "bgs",
+      "role": "ring"
+    },
+    {
+      "code": "ABK",
+      "name": "Abisko, Schweden",
+      "latitude": 68.358,
+      "longitude": 18.823,
+      "geomagLatitude": 66.4,
+      "source": "bgs",
+      "role": "ring"
+    },
+    {
+      "code": "LYC",
+      "name": "Lycksele, Schweden",
+      "latitude": 64.612,
+      "longitude": 18.748,
+      "geomagLatitude": 62.9,
+      "source": "bgs",
+      "role": "ring"
+    },
+    {
+      "code": "SOD",
+      "name": "Sodankylä, Finnland",
+      "latitude": 67.37,
+      "longitude": 26.63,
+      "geomagLatitude": 64.3,
+      "source": "bgs",
+      "role": "ring"
+    }
+  ]
+}
