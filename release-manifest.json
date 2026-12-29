@@ -1,8 +1,8 @@
 {
   "schema": "aurora-data-release/1",
-  "dataRelease": "data-2027.01.02",
-  "dataCommit": "13ea108aea99994ae817c5945859640344c75412",
-  "createdAt": "2026-12-29T01:10:00.350Z",
+  "dataRelease": "data-2027.01.03",
+  "dataCommit": "8942aa0a6096bb73bd562eb9da89ff7468cd03d7",
+  "createdAt": "2026-12-29T07:28:13.178Z",
   "core": [
     {
       "pwaPath": "src/lib/auroral-oval.ts",
@@ -13,8 +13,8 @@
     {
       "pwaPath": "src/lib/ground-substorm.ts",
       "dataPath": "src/lib/ground-substorm.ts",
-      "bytes": 11728,
-      "sha256": "d1b4d1601e5753982460ae4727d90c7a823a8b289f41401062ba5afbaf540929"
+      "bytes": 11912,
+      "sha256": "27e46318fb7caee5155edea2151e51c2747d067649b1eace63c388ad8884f25e"
     },
     {
       "pwaPath": "src/lib/holdout-guard.ts",
@@ -37,8 +37,8 @@
     {
       "pwaPath": "src/lib/positive-bay.ts",
       "dataPath": "src/lib/positive-bay.ts",
-      "bytes": 14694,
-      "sha256": "c375391f345d5ad9561975ac6c0fa0e216ddbc3e20ef35dedabdba8ab0bf2a97"
+      "bytes": 19264,
+      "sha256": "0f73306890a476af5f0e9acaa769499b21adc189e45c10bbe10f028c6d1d7523"
     },
     {
       "pwaPath": "src/lib/probabilistic-model-sml.json",
